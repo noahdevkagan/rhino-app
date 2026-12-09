@@ -159,3 +159,56 @@ enum ChordDiscards {
         return line
     }
 }
+
+/// How long the bubble took to appear after the trigger press, per take. Kept locally as four
+/// numbers and written to the unified log in every build, so "I wait seconds for it to pop up"
+/// can be checked against what the app measured. Nothing leaves the Mac unless the user sends
+/// the feedback email that quotes the line.
+enum BubbleDelays {
+    static let key = "diag.bubbleDelays"
+    /// A reveal this late is one the user notices and waits for.
+    static let slowMs = 1000
+
+    struct Tally: Equatable {
+        var takes = 0
+        var slow = 0
+        var lastMs = 0
+        var maxMs = 0
+
+        mutating func add(ms: Int) {
+            takes += 1
+            if ms >= BubbleDelays.slowMs { slow += 1 }
+            lastMs = ms
+            maxMs = max(maxMs, ms)
+        }
+
+        init() {}
+        init(stored: [Int]) {
+            guard stored.count == 4 else { return }
+            (takes, slow, lastMs, maxMs) = (stored[0], stored[1], stored[2], stored[3])
+        }
+        var stored: [Int] { [takes, slow, lastMs, maxMs] }
+
+        var summary: String {
+            guard takes > 0 else { return "Bubble delay after key press: no takes measured" }
+            return "Bubble delay after key press: last \(lastMs) ms, slowest \(maxMs) ms, "
+                + "\(slow) of \(takes) over 1 s"
+        }
+    }
+
+    static var tally: Tally {
+        Tally(stored: DefaultsStore.current.array(forKey: key) as? [Int] ?? [])
+    }
+
+    static func record(ms: Int) {
+        var tally = tally
+        tally.add(ms: max(ms, 0))
+        DefaultsStore.current.set(tally.stored, forKey: key)
+        if ms >= slowMs {
+            Diag.log.notice("bubble shown \(ms)ms after the press (slow; \(tally.slow) of \(tally.takes))")
+        }
+    }
+
+    /// One line for the feedback email.
+    static var summary: String { tally.summary }
+}

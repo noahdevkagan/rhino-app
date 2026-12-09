@@ -101,6 +101,8 @@ class IndicatorWindowManager: IndicatorViewDelegate {
     private var settlePressedAt: Date?
     private var chordCatchUps = 0
     private var reveal = BubbleRevealGate()
+    /// The trigger press of a recording bubble not yet revealed (see `BubbleDelays`).
+    private var recordingPressedAt: Date?
     private var preparePresentation: (() -> Void)?
 
     /// In the `.decoding` state the bubble's only exit is the pipeline draining — and
@@ -126,6 +128,7 @@ class IndicatorWindowManager: IndicatorViewDelegate {
 
         cancelPendingReveal()
         preparePresentation = nil
+        recordingPressedAt = initialState == .recording ? pressedAt : nil
         // While the new bubble settles hidden, a bubble already on screen (the previous take
         // decoding, a notice) stays up where it is until the reveal swaps the content in, rather
         // than blinking off for the settle. A chord or a hide takes it down as usual.
@@ -333,6 +336,10 @@ class IndicatorWindowManager: IndicatorViewDelegate {
         // orderFrontRegardless raises only the panel, without taking keyboard focus.
         window.orderFrontRegardless()
         viewModel.isVisible = true
+        if let pressedAt = recordingPressedAt {
+            BubbleDelays.record(ms: Int(Date().timeIntervalSince(pressedAt) * 1000))
+            recordingPressedAt = nil
+        }
         Diag.mark("indicator presented (appActive=\(NSApp.isActive), visible=\(window.isVisible), frame=\(window.frame))")
     }
 

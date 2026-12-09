@@ -7,6 +7,16 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### "3-4 s before the bubble pops up" report (2026-12-09, branch claude/new-session-rstcw8)
+
+Scott Rivers (ex Wispr Flow, version and mic unknown): holds Fn, waits 3-4 s for the bubble. By design the mic starts
+on the press and the bubble shows ~0.2 s later, so the likely cause is main blocked at take start (decisions.md
+2026-12-09). Done: level-meter AVAudioEngine setup moved off main (`MeterTap` in SpectrumAnalyzer.swift); press-to-bubble
+delay tallied in every build (`BubbleDelays`) and appended to the feedback email. Not built or run on a Mac (CI only).
+Still to do: ask Scott for version, Mac model, microphone (AirPods/Bluetooth?) and whether it is every take or the
+first after a pause; hand-test the meter bars and a quick tap in Rhino Dev; after he updates, read the delay line in
+his feedback email. Not touched: live-preview engine start and media pause still run on main.
+
 ### Rhino Wrapped card (2026-11-20, branch rhino-wrapped, draft PR)
 
 Home card at the bottom of the header, directly above History: 8 fun stats from local history + Share

@@ -80,6 +80,17 @@ final class TriggerChordTests: XCTestCase {
             "Dictations cancelled as key shortcuts: \(before + 1) (last 1970-01-01T00:00:00Z"))
     }
 
+    func testBubbleDelayTally() {
+        var tally = BubbleDelays.Tally()
+        XCTAssertEqual(tally.summary, "Bubble delay after key press: no takes measured")
+        tally.add(ms: 3900)
+        tally.add(ms: 240)
+        XCTAssertEqual(tally.summary,
+                       "Bubble delay after key press: last 240 ms, slowest 3900 ms, 1 of 2 over 1 s")
+        XCTAssertEqual(BubbleDelays.Tally(stored: tally.stored), tally)
+        XCTAssertEqual(BubbleDelays.Tally(stored: [1, 2]), BubbleDelays.Tally())
+    }
+
     func testChordWindowEdge() {
         XCTAssertTrue(ShortcutManager.keyIsChord(sincePress: ShortcutManager.chordCancelWindow - 0.01))
         XCTAssertFalse(ShortcutManager.keyIsChord(sincePress: ShortcutManager.chordCancelWindow))

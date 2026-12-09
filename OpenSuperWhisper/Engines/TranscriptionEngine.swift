@@ -50,6 +50,9 @@ enum EngineCapabilities {
                 ? ["en"]
                 : ["en", "de", "es", "fr", "it", "pt", "ru", "pl", "nl", "tr", "cs", "ar", "zh", "ja",
                    "hu", "fi", "hr", "sk", "sr", "sl", "uk", "ca", "da", "el", "bg"]
+        case "cohere":
+            // Cohere Transcribe 2.0 Nano: 14 languages, plus language detection ("auto").
+            return ["auto", "en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh", "vi", "ko"]
         default: // whisper — the full Whisper language set
             return LanguageUtil.availableLanguages
         }

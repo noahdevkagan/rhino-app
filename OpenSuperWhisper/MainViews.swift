@@ -221,6 +221,9 @@ struct HomeHeaderView: View {
                 .first { $0.version == option.identifier }
             return (match?.name ?? "Parakeet \(option.identifier)",
                     match?.description ?? "Fast, on-device")
+        case "cohere":
+            let match = SettingsFluidAudioModels.cohereModels.first
+            return (match?.name ?? "Cohere Nano", match?.description ?? "14 languages · auto-detect")
         default:
             let filename = URL(fileURLWithPath: option.identifier).lastPathComponent
             let match = SettingsDownloadableModels.availableModels

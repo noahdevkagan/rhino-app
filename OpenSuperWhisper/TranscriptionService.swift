@@ -101,6 +101,8 @@ class TranscriptionService: ObservableObject {
 
             if selectedEngine == "fluidaudio" {
                 engine = await FluidAudioEngine()
+            } else if selectedEngine == "cohere" {
+                engine = await CohereEngine()
             } else {
                 engine = await WhisperEngine()
             }
@@ -237,7 +239,7 @@ class TranscriptionService: ObservableObject {
         switch option.engine {
         case "whisper": prefs.selectedWhisperModelPath = option.identifier
         case "fluidaudio": prefs.fluidAudioModelVersion = option.identifier
-        default: break
+        default: break  // "cohere" has one model (Nano); the engine id is the whole selection
         }
         reloadEngine()
 
@@ -373,6 +375,7 @@ class TranscriptionService: ObservableObject {
         do {
             let result = try await task.value
             lastStageTimings = (engine as? FluidAudioEngine)?.lastStageTimings
+                ?? (engine as? CohereEngine)?.lastStageTimings
             return result
         } catch is CancellationError {
             await MainActor.run {

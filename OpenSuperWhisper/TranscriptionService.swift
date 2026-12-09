@@ -16,6 +16,10 @@ class TranscriptionService: ObservableObject {
     @Published private(set) var isConverting = false
     @Published private(set) var conversionProgress: Float = 0.0
     @Published private(set) var engineError: String?
+    /// Set while Cohere Nano is selected but dictation runs on Parakeet because Nano can't
+    /// load (half-downloaded, files renamed by a FluidAudio update, or the load failed).
+    /// Shown in the main window and Settings → Models; nil otherwise.
+    @Published private(set) var engineNotice: String?
 
     var isEngineReady: Bool {
         currentEngine != nil && !isLoading
@@ -73,7 +77,10 @@ class TranscriptionService: ObservableObject {
     /// Settings only records the choice — the model isn't downloaded/loaded until
     /// you actually transcribe with it. Heavy work runs off the main actor.
     private func ensureEngineLoaded() async {
-        let selectedEngine = AppPreferences.shared.selectedEngine
+        let selectedEngine = Self.engineToLoad(
+            selected: AppPreferences.shared.selectedEngine,
+            cohereReady: CohereModelStore.isInstalled(),
+            parakeetInstalled: Self.parakeetInstalled())
         if currentEngine != nil, loadedEngineKind == selectedEngine { return }
 
         let generation = engineGeneration
@@ -87,6 +94,24 @@ class TranscriptionService: ObservableObject {
         await load.value
         // Invalidated while waiting (model switch, one-off model): load what's selected now.
         if generation != engineGeneration { await ensureEngineLoaded() }
+    }
+
+    static let cohereFallbackNotice =
+        "Cohere Nano can't load, so Rhino is using Parakeet. Download Nano again in Settings → Models."
+
+    /// The engine to load for the selected one. Cohere selected but not ready to load (a partial
+    /// download, or file names a FluidAudio update changed, upstream #1243) falls back to
+    /// Parakeet instead of failing every dictation, but only when a Parakeet model is already on
+    /// disk: loading Parakeet otherwise downloads it, and selecting never starts a download.
+    nonisolated static func engineToLoad(selected: String, cohereReady: Bool, parakeetInstalled: Bool) -> String {
+        if selected == "cohere", !cohereReady, parakeetInstalled { return "fluidaudio" }
+        return selected
+    }
+
+    /// The selected Parakeet version is on disk (what FluidAudioEngine would load).
+    nonisolated private static func parakeetInstalled() -> Bool {
+        let version = AppPreferences.shared.fluidAudioModelVersion
+        return ModelCatalog.parakeetModels().contains { $0.identifier == version }
     }
 
     private func loadEngine(_ selectedEngine: String, generation: Int) async {
@@ -111,7 +136,19 @@ class TranscriptionService: ObservableObject {
                 try await engine?.initialize()
                 return .success(engine)
             } catch {
-                return .failure(error)
+                // Nano passed the ready-to-load check but Core ML still refused it: dictate on
+                // Parakeet (if it's on disk) rather than fail every time. The engine stays
+                // recorded as "cohere", so the next idle release or model switch retries Nano.
+                guard selectedEngine == "cohere", Self.parakeetInstalled(),
+                      !(error is CancellationError) else { return .failure(error) }
+                print("Cohere load failed (\(error)); falling back to Parakeet")
+                let fallback = await FluidAudioEngine()
+                do {
+                    try await fallback.initialize()
+                    return .success(fallback)
+                } catch {
+                    return .failure(error)
+                }
             }
         }.value
 
@@ -123,10 +160,13 @@ class TranscriptionService: ObservableObject {
         case .success(let engine):
             currentEngine = engine
             loadedEngineKind = (engine != nil) ? selectedEngine : nil
+            let cohereSelected = AppPreferences.shared.selectedEngine == "cohere"
+            engineNotice = cohereSelected && engine is FluidAudioEngine ? Self.cohereFallbackNotice : nil
+            if engineNotice != nil { print("Engine: Cohere Nano selected but not loadable; using Parakeet") }
             // Switching away from Parakeet frees its cached CoreML models, matching
             // the pre-cache memory behavior (the cache otherwise keeps one set per
             // version resident for reuse by dictations and live preview).
-            if selectedEngine != "fluidaudio" {
+            if !(engine is FluidAudioEngine) {
                 await ParakeetModelCache.shared.evictAll()
             }
             print(String(format: "Engine loaded: \(selectedEngine) in %.0fms",
@@ -164,9 +204,15 @@ class TranscriptionService: ObservableObject {
             scheduleIdleRelease()
             return
         }
-        guard currentEngine != nil, loadedEngineKind == "whisper" else { return }
+        // Whisper and Cohere are freed when idle. Parakeet stays: its weights live on the ANE and
+        // live preview shares them. Nano runs on CPU+GPU, so it would sit in app memory all session.
+        guard currentEngine != nil, let kind = loadedEngineKind, Self.releasesWhenIdle(kind) else { return }
         reloadEngine()
         print("Engine released after idle")
+    }
+
+    nonisolated static func releasesWhenIdle(_ engineKind: String) -> Bool {
+        engineKind == "whisper" || engineKind == "cohere"
     }
 
     /// Load the selected engine now instead of on the first dictation, so the first

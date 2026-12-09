@@ -24,18 +24,93 @@ enum CohereModelStore {
         modelsBase.appendingPathComponent(model.repo.folderName, isDirectory: true)
     }
 
-    /// Encoder, 256-slot v3 decoder and vocabulary all present.
+    /// Encoder, 256-slot v3 decoder and vocabulary all present *and ready to load*.
     static func isInstalled() -> Bool {
-        ModelNames.CohereTranscribe.requiredModels.allSatisfy {
-            FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path)
+        isReadyToLoad(at: directory)
+    }
+
+    /// A real ready-to-load check, not a bare "the paths exist". `ModelHub.download` creates the
+    /// `.mlmodelc` folders before the weights land (they stream into `weights/weight.bin.partial`),
+    /// so a cancelled or failed download leaves every required path in place, and `MLModel.load`
+    /// on such a bundle fails or segfaults (FluidAudio #1147). Mirrors FluidAudio 0.18.6's
+    /// `ModelCache.isCacheComplete` (internal, so reimplemented): every compiled bundle has
+    /// `coremldata.bin`, a complete `model.mil` (it ends with the closing `}`), non-empty files
+    /// for every `@model_path/` it references (`weights/weight.bin`), and no `*.partial`
+    /// staging file anywhere under it; plain files (`vocab.json`) exist and aren't empty.
+    /// When FluidAudio renames the files (#1243) this reads as not installed, and dictation
+    /// falls back to Parakeet (`TranscriptionService.engineToLoad`).
+    static func isReadyToLoad(
+        at directory: URL, requiredFiles: Set<String> = ModelNames.CohereTranscribe.requiredModels
+    ) -> Bool {
+        requiredFiles.allSatisfy { file in
+            let path = directory.appendingPathComponent(file)
+            return file.hasSuffix(".mlmodelc") ? isCompiledBundleReady(path) : isNonEmptyFile(path)
         }
     }
 
+    static func isCompiledBundleReady(_ bundle: URL) -> Bool {
+        let fm = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard fm.fileExists(atPath: bundle.path, isDirectory: &isDirectory), isDirectory.boolValue,
+              fm.fileExists(atPath: bundle.appendingPathComponent("coremldata.bin").path),
+              let mil = try? Data(contentsOf: bundle.appendingPathComponent("model.mil"), options: .alwaysMapped),
+              endsWithClosingBrace(mil)
+        else { return false }
+        guard modelPathReferences(in: mil).allSatisfy({ isNonEmptyFile(bundle.appendingPathComponent($0)) })
+        else { return false }
+        // No interrupted-download staging file left anywhere in the bundle.
+        if let walker = fm.enumerator(at: bundle, includingPropertiesForKeys: nil) {
+            for case let item as URL in walker where item.pathExtension == "partial" { return false }
+        }
+        return true
+    }
+
+    private static func isNonEmptyFile(_ url: URL) -> Bool {
+        let resolved = url.resolvingSymlinksInPath()
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: resolved.path, isDirectory: &isDirectory),
+              !isDirectory.boolValue else { return false }
+        let size = (try? FileManager.default.attributesOfItem(atPath: resolved.path))?[.size] as? Int
+        return (size ?? 0) > 0
+    }
+
+    private static func endsWithClosingBrace(_ mil: Data) -> Bool {
+        let whitespace: Set<UInt8> = [0x09, 0x0A, 0x0D, 0x20]
+        guard let last = mil.lastIndex(where: { !whitespace.contains($0) }) else { return false }
+        return mil[last] == UInt8(ascii: "}")
+    }
+
+    /// Bundle-relative paths a `model.mil` loads through `@model_path/` (`weights/weight.bin`).
+    private static func modelPathReferences(in mil: Data) -> Set<String> {
+        let marker = Data("@model_path/".utf8)
+        let quote = UInt8(ascii: "\"")
+        var references: Set<String> = []
+        var searchStart = mil.startIndex
+        while let match = mil.range(of: marker, in: searchStart..<mil.endIndex) {
+            guard let end = mil[match.upperBound...].firstIndex(of: quote) else { break }
+            if let reference = String(data: mil[match.upperBound..<end], encoding: .utf8), !reference.isEmpty {
+                references.insert(reference)
+            }
+            searchStart = end
+        }
+        return references
+    }
+
+    /// Download only (no Core ML compile, no load). `ModelHub.download` reports the download as
+    /// 0–0.5 because its repo loads reserve 0.5–1.0 for compiling, which this path never does;
+    /// `progress` gets it rescaled to 0–1 (`downloadFraction`).
     static func download(progress: ProgressHandler? = nil) async throws {
-        try await ModelHub.download(model.repo, to: modelsBase, progressHandler: progress)
+        try await ModelHub.download(model.repo, to: modelsBase, progressHandler: progress.map { handler in
+            { p in handler(DownloadProgress(fractionCompleted: downloadFraction(p.fractionCompleted), phase: p.phase)) }
+        })
         guard isInstalled() else {
             throw CohereAsrError.modelNotFound("Cohere Nano download finished without all model files")
         }
+    }
+
+    /// `ModelHub.download`'s 0–0.5 download share as 0–1.
+    static func downloadFraction(_ reported: Double) -> Double {
+        min(1, max(0, reported / 0.5))
     }
 
     /// CPU + GPU, not the Neural Engine. The files FluidAudio 0.18.6 downloads square with an

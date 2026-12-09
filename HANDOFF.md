@@ -16,6 +16,8 @@ mode on CPU+GPU. See decisions.md 2026-12-08.
 Done:
 - Parakeet gate passes on 0.18.6.
 - Accent and synthetic bench numbers are in the PR.
+- Review fixes (2026-12-09): strict ready-to-load check, Parakeet fallback + notice, idle release,
+  progress to 100%, no throwaway load, download cancel race. Long-clip latency is in the PR.
 
 Not done:
 - GUI by hand: the download row, the engine card, selecting Nano, and a real mic dictation.

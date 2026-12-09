@@ -653,6 +653,7 @@ class SettingsViewModel: ObservableObject {
     
     func cancelDownload() {
         downloadTask?.cancel()
+        downloadGeneration &+= 1  // the cancelled task's late callbacks and cleanup now no-op
         if let modelName = downloadingModelName {
             if selectedEngine == "whisper", let model = downloadableModels.first(where: { $0.name == modelName }) {
                 let filename = model.filename
@@ -672,6 +673,49 @@ class SettingsViewModel: ObservableObject {
         downloadPhaseText = nil
     }
 
+    /// Bumped when a Parakeet/Cohere download starts and when any download is cancelled. A
+    /// cancelled task can still be unwinding when the user starts the next download (Cancel
+    /// clears `isDownloading` at once); its progress callbacks and cleanup check this so they
+    /// can't overwrite or wipe the new download's state.
+    private var downloadGeneration = 0
+
+    private func isCurrentDownload(_ generation: Int) -> Bool {
+        generation == downloadGeneration && isDownloading
+    }
+
+    @MainActor
+    private func setFluidAudioRowProgress(_ model: SettingsFluidAudioModel, _ value: Double) {
+        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
+            downloadableFluidAudioModels[index].downloadProgress = value
+        }
+    }
+
+    /// Starts the shared progress state for a Parakeet/Cohere row; returns its generation.
+    @MainActor
+    private func beginFluidAudioDownload(_ model: SettingsFluidAudioModel) -> Int {
+        downloadGeneration &+= 1
+        isDownloading = true
+        downloadingModelName = model.name
+        downloadProgress = 0.0
+        downloadPhaseText = nil
+        setFluidAudioRowProgress(model, 0.0)
+        return downloadGeneration
+    }
+
+    /// Clears the progress state, unless a newer download owns it now.
+    @MainActor
+    private func endFluidAudioDownload(_ model: SettingsFluidAudioModel, generation: Int, succeeded: Bool) {
+        guard generation == downloadGeneration else { return }
+        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
+            if succeeded { downloadableFluidAudioModels[index].isDownloaded = true }
+            downloadableFluidAudioModels[index].downloadProgress = succeeded ? 1.0 : 0.0
+        }
+        isDownloading = false
+        downloadingModelName = nil
+        downloadProgress = succeeded ? 1.0 : 0.0
+        downloadPhaseText = nil
+    }
+
     @MainActor
     func downloadFluidAudioModel(_ model: SettingsFluidAudioModel) async throws {
         guard !isDownloading else { return }
@@ -679,160 +723,16 @@ class SettingsViewModel: ObservableObject {
             try await downloadCohereModel(model)
             return
         }
-        
-        isDownloading = true
-        downloadingModelName = model.name
-        downloadProgress = 0.0
-        
-        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-            downloadableFluidAudioModels[index].downloadProgress = 0.0
-        }
-        
-        var wasCancelled = false
-        
-        downloadTask = Task {
-            do {
-                let version: AsrModelVersion = model.version == "v2" ? .v2 : .v3
-                
-                guard !Task.isCancelled else {
-                    await MainActor.run {
-                        self.isDownloading = false
-                        self.downloadingModelName = nil
-                        self.downloadProgress = 0.0
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                    throw CancellationError()
-                }
-                
-                let models = try await AsrModels.downloadAndLoad(version: version) { [weak self] progress in
-                    Task { @MainActor [weak self] in
-                        guard let self, self.isDownloading else { return }
-                        self.downloadProgress = progress.fractionCompleted
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = progress.fractionCompleted
-                        }
-                        if case .compiling = progress.phase {
-                            self.downloadPhaseText = "Optimizing for this Mac… (one-time, can take a few minutes)"
-                        } else {
-                            self.downloadPhaseText = nil
-                        }
-                    }
-                }
 
-                guard !Task.isCancelled else {
-                    await MainActor.run {
-                        self.isDownloading = false
-                        self.downloadingModelName = nil
-                        self.downloadProgress = 0.0
-                        self.downloadPhaseText = nil
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                    throw CancellationError()
-                }
-
-                await MainActor.run { downloadPhaseText = "Loading model…" }
-                let manager = AsrManager(config: .default)
-                try await manager.loadModels(models)
-                
-                await MainActor.run {
-                    if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                        downloadableFluidAudioModels[index].isDownloaded = true
-                        downloadableFluidAudioModels[index].downloadProgress = 1.0
-                    }
-                    // Just-downloaded model becomes the active selection (persists + reloads
-                    // the engine through the single mutation point).
-                    selectParakeet(model.version)
-                    isDownloading = false
-                    downloadingModelName = nil
-                    downloadProgress = 1.0
-                    downloadPhaseText = nil
-                }
-            } catch is CancellationError {
-                wasCancelled = true
-                await MainActor.run {
-                    isDownloading = false
-                    downloadingModelName = nil
-                    downloadProgress = 0.0
-                    downloadPhaseText = nil
-                    if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                        downloadableFluidAudioModels[index].downloadProgress = 0.0
-                    }
-                }
-                // Don't re-throw CancellationError - it's a manual cancellation
-            } catch {
-                // Check if we were cancelled before the error occurred
-                if Task.isCancelled {
-                    wasCancelled = true
-                    await MainActor.run {
-                        isDownloading = false
-                        downloadingModelName = nil
-                        downloadProgress = 0.0
-                        downloadPhaseText = nil
-                        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                } else {
-                    await MainActor.run {
-                        isDownloading = false
-                        downloadingModelName = nil
-                        downloadProgress = 0.0
-                        downloadPhaseText = nil
-                        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                    throw error
-                }
-            }
-        }
-        
-        // Handle cancellation gracefully - don't throw if cancelled
-        do {
-            try await downloadTask?.value
-        } catch is CancellationError {
-            // Already handled in catch block above, just consume the error
-            wasCancelled = true
-        } catch {
-            // If we were cancelled, don't throw
-            if !wasCancelled {
-                throw error
-            }
-        }
-    }
-    
-    /// Cohere Nano: one explicit, user-initiated download (~505 MB) through FluidAudio's
-    /// ModelHub, then load it once (Core ML compile happens here, not on first dictation)
-    /// and make it the active model. Same progress row and Cancel as the Parakeet rows.
-    @MainActor
-    private func downloadCohereModel(_ model: SettingsFluidAudioModel) async throws {
-        isDownloading = true
-        downloadingModelName = model.name
-        downloadProgress = 0.0
-        func setRowProgress(_ value: Double) {
-            if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                downloadableFluidAudioModels[index].downloadProgress = value
-            }
-        }
-        func reset() {
-            isDownloading = false
-            downloadingModelName = nil
-            downloadProgress = 0.0
-            downloadPhaseText = nil
-            setRowProgress(0.0)
-        }
-        setRowProgress(0.0)
-
-        downloadTask = Task {
-            try await CohereModelStore.download { [weak self] progress in
+        let generation = beginFluidAudioDownload(model)
+        let task = Task {
+            let version: AsrModelVersion = model.version == "v2" ? .v2 : .v3
+            try Task.checkCancellation()
+            let models = try await AsrModels.downloadAndLoad(version: version) { [weak self] progress in
                 Task { @MainActor [weak self] in
-                    guard let self, self.isDownloading, self.downloadingModelName == model.name else { return }
+                    guard let self, self.isCurrentDownload(generation) else { return }
                     self.downloadProgress = progress.fractionCompleted
-                    setRowProgress(progress.fractionCompleted)
+                    self.setFluidAudioRowProgress(model, progress.fractionCompleted)
                     if case .compiling = progress.phase {
                         self.downloadPhaseText = "Optimizing for this Mac… (one-time, can take a few minutes)"
                     } else {
@@ -841,24 +741,58 @@ class SettingsViewModel: ObservableObject {
                 }
             }
             try Task.checkCancellation()
-            await MainActor.run { self.downloadPhaseText = "Loading model…" }
-            _ = try await CohereModelStore.load()
+            await MainActor.run {
+                if self.isCurrentDownload(generation) { self.downloadPhaseText = "Loading model…" }
+            }
+            let manager = AsrManager(config: .default)
+            try await manager.loadModels(models)
             try Task.checkCancellation()
         }
+        downloadTask = task
 
         do {
-            try await downloadTask?.value
-            if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                downloadableFluidAudioModels[index].isDownloaded = true
-            }
-            selectCohere()
-            reset()
-            downloadProgress = 1.0
-        } catch is CancellationError {
-            reset()
+            try await task.value
+            guard isCurrentDownload(generation) else { return }
+            endFluidAudioDownload(model, generation: generation, succeeded: true)
+            // Just-downloaded model becomes the active selection (persists + reloads
+            // the engine through the single mutation point).
+            selectParakeet(model.version)
         } catch {
-            let cancelled = downloadTask?.isCancelled ?? false
-            reset()
+            // A manual cancel isn't an error, whatever the download threw on its way out.
+            let cancelled = task.isCancelled || error is CancellationError
+            endFluidAudioDownload(model, generation: generation, succeeded: false)
+            if !cancelled { throw error }
+        }
+    }
+
+    /// Cohere Nano: one explicit, user-initiated download (~505 MB) through FluidAudio's
+    /// ModelHub, then it becomes the active model. Same progress row and Cancel as the
+    /// Parakeet rows. Not loaded here: a load thrown away doubles peak memory next to a
+    /// resident Parakeet and the engine pays it again anyway; the engine loads it when the
+    /// next recording starts (prewarmEngine), as after any model switch.
+    @MainActor
+    private func downloadCohereModel(_ model: SettingsFluidAudioModel) async throws {
+        let generation = beginFluidAudioDownload(model)
+        let task = Task {
+            try await CohereModelStore.download { [weak self] progress in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isCurrentDownload(generation) else { return }
+                    self.downloadProgress = progress.fractionCompleted
+                    self.setFluidAudioRowProgress(model, progress.fractionCompleted)
+                }
+            }
+            try Task.checkCancellation()
+        }
+        downloadTask = task
+
+        do {
+            try await task.value
+            guard isCurrentDownload(generation) else { return }
+            endFluidAudioDownload(model, generation: generation, succeeded: true)
+            selectCohere()
+        } catch {
+            let cancelled = task.isCancelled || error is CancellationError
+            endFluidAudioDownload(model, generation: generation, succeeded: false)
             if !cancelled { throw error }
         }
     }
@@ -1112,6 +1046,7 @@ struct SettingsView: View {
     @State private var sidebarSearch = ""
     @FocusState private var sidebarSearchFocused: Bool
     @ObservedObject private var micService = MicrophoneService.shared
+    @ObservedObject private var transcriptionService = TranscriptionService.shared
     /// Live permission state for the Dictation tab's Permissions section. The manager re-checks
     /// every second while a window is key, so the rows flip to green as soon as macOS grants.
     @StateObject private var permissions = PermissionsManager()
@@ -1424,6 +1359,12 @@ struct SettingsView: View {
                                         id: \.wrappedValue.id) { $model in
                                     FluidAudioModelDownloadItemView(model: $model, viewModel: viewModel)
                                 }
+                                if let notice = transcriptionService.engineNotice {
+                                    Text(notice)
+                                        .scaledFont(size: 11)
+                                        .foregroundColor(.orange)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                                 Text("Optional. Cohere Transcribe 2.0 Nano runs on this Mac like Parakeet; it detects the language on its own. No live preview.")
                                     .scaledFont(size: 11)
                                     .foregroundColor(STheme.hint)
@@ -1495,8 +1436,11 @@ struct SettingsView: View {
             }
 
             SSection(title: "Imported files") {
-                SRow(title: "Include timestamps", hint: "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
+                SRow(title: "Include timestamps", hint: viewModel.selectedEngine == "cohere"
+                        ? "Not available with Cohere Nano. Switch to Parakeet or Whisper for timestamps."
+                        : "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
                     SToggle(isOn: $viewModel.showFileTimestamps)
+                        .disabled(viewModel.selectedEngine == "cohere")
                 }
             }
 

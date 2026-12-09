@@ -2666,3 +2666,26 @@ fingerprint + time zone + today's date. Zero network: everything reads Recording
 - Bench (accent set, 248 Common Voice clips, raw ASR): overall WER is level with Parakeet v2
   (-0.7 pts, within noise). Nano is better only on India/South Asia (-2.6 pts) and is ~8x slower
   (~400 ms vs ~47 ms a clip). It stays opt-in and the default stays Parakeet v2.
+
+## 2026-12-09 — Cohere Nano review fixes: strict install check, Parakeet fallback, idle release
+
+- **"Installed" means ready to load.** `ModelHub.download` makes the `.mlmodelc` folders before the
+  weights land, so a cancelled download used to read as installed, and loading it can segfault
+  (FluidAudio #1147). `CohereModelStore.isReadyToLoad` reimplements 0.18.6's internal
+  `ModelCache.isCacheComplete`: coremldata.bin, a `model.mil` that ends with `}`, non-empty
+  `@model_path/` files, and no `*.partial` file anywhere.
+- **Cohere selected but not loadable → dictate on Parakeet**, only when the selected Parakeet
+  version is already on disk (loading it otherwise downloads). This covers a partial download, a
+  failed load, and the file rename FluidAudio #1243 will bring. A notice in the main window and
+  Settings → Models says to download Nano again. The preference stays "cohere", so a re-download
+  switches back.
+- **Nano is freed after idle, like Whisper.** It runs on CPU+GPU, so it would stay in app memory
+  all session. Parakeet still isn't freed (ANE weights, shared with live preview).
+- **Download only after Download.** No throwaway load (it doubled peak memory next to Parakeet);
+  the engine loads Nano on the next recording's prewarm. Progress is rescaled from FluidAudio's
+  0–0.5 download share to 0–1.
+- **Download generation token** for the Parakeet and Cohere rows: a cancelled download that is
+  still unwinding can't overwrite or reset the next download's progress.
+- Long clips on Parakeet v2 (FluidAudio 0.18.6 adds a seam-repair pass over 15 s): identical text
+  to master on 22–33 s clips; inference went 150→120 ms and 180→130 ms on two synthetic clips and
+  130→190 ms on a 22 s real-voice clip (JFK x2). Fine for dictation.

@@ -2653,3 +2653,49 @@ Choices: the engine moved to a serial queue inside a small `MeterTap`; main keep
 Follow-up (same day): Noah, on the reply: "faster or appear faster." `chordSettleDelay` goes 200 ms → 150 ms, the floor `BubbleRevealGateTests` allows. It is the only deliberate wait before the bubble and the start chime. Measured Fn+↑ chords landed 20–120 ms after the press, and a key the window server has already seen still holds the reveal (up to 3 × 30 ms). Not lower: under ~120 ms the Fn+↑ flash Noah reported on 0.1.49 comes back.
 
 Code review (2026-12-10): the delay tally counted things that are not a dictation bubble (a decoding bubble put back after a chord discard, Command Mode takes at ~0 ms) and capped a pre-handler stall at the chord logic's 1 s backdate. Now only the dictation path is tallied, the tally is cleared on hide and when a take ends unrevealed, and it backdates the press up to 10 s on its own clock (the chord logic keeps its 1 s). The meter drops buffers from a previous take's engine by generation. Left as is: a chord 150–300 ms after the press now shows the bubble before the discard (was 200–300 ms), to be judged by hand in Rhino Dev; the tally is all-time, not per version.
+
+## 2026-12-08 — Cohere Transcribe 2.0 Nano as an opt-in third engine (Bet #154)
+
+- **FluidAudio 0.15.4 → 0.18.6** for `CoherePipeline`. The rescorer patch is the same one-line change
+  re-targeted (the tie-break moved into `arbitratePendingReplacements`). Parakeet gate numbers are
+  unchanged after the bump. 0.18.x also pulls a prebuilt NemoTextProcessing (Rust) xcframework through
+  its default trait. We don't call it, and an Xcode package dependency can't turn the trait off.
+- **Separate engine id `cohere`**, not a `fluidAudioModelVersion`. Several paths map any version
+  that isn't "v2" to v3, so a third Parakeet value would quietly load the wrong model.
+- **Nano only.** The full 2.0 model is FP16-only (3.7 GB encoder) and too slow for hold-to-talk.
+- **Verbatim mode.** Rhino's filler toggle, dictionary, LLM cleanup (fidelity guard) and spoken edits
+  all expect what was said. Clean mode drops fillers and self-corrections inside the decoder, which
+  would override the user's filler setting and remove the corrections cleanup resolves.
+- **CPU + GPU, not the ANE.** The files 0.18.6 downloads use an fp16 `pow` in RMSNorm that decodes
+  garbage on some Neural Engines (FluidAudio #1242). On this M4 / macOS 15.8 every clip came out as
+  251 dots. The fixed re-exports (`cohere_encoder_v3`, `cohere_decoder_cache_external_v4`) are loaded
+  only by FluidAudio after 0.18.6 (#1243). Hand-swapped onto the ANE here, they cut inference by ~30%.
+  Move Nano to the ANE once that release ships.
+- **Never downloads on select.** `CohereEngine.initialize` throws if the files are missing. The
+  download in Settings is the only network call.
+- Bench (accent set, 248 Common Voice clips, raw ASR): overall WER is level with Parakeet v2
+  (-0.7 pts, within noise). Nano is better only on India/South Asia (-2.6 pts) and is ~8x slower
+  (~400 ms vs ~47 ms a clip). It stays opt-in and the default stays Parakeet v2.
+
+## 2026-12-09 — Cohere Nano review fixes: strict install check, Parakeet fallback, idle release
+
+- **"Installed" means ready to load.** `ModelHub.download` makes the `.mlmodelc` folders before the
+  weights land, so a cancelled download used to read as installed, and loading it can segfault
+  (FluidAudio #1147). `CohereModelStore.isReadyToLoad` reimplements 0.18.6's internal
+  `ModelCache.isCacheComplete`: coremldata.bin, a `model.mil` that ends with `}`, non-empty
+  `@model_path/` files, and no `*.partial` file anywhere.
+- **Cohere selected but not loadable → dictate on Parakeet**, only when the selected Parakeet
+  version is already on disk (loading it otherwise downloads). This covers a partial download, a
+  failed load, and the file rename FluidAudio #1243 will bring. A notice in the main window and
+  Settings → Models says to download Nano again. The preference stays "cohere", so a re-download
+  switches back.
+- **Nano is freed after idle, like Whisper.** It runs on CPU+GPU, so it would stay in app memory
+  all session. Parakeet still isn't freed (ANE weights, shared with live preview).
+- **Download only after Download.** No throwaway load (it doubled peak memory next to Parakeet);
+  the engine loads Nano on the next recording's prewarm. Progress is rescaled from FluidAudio's
+  0–0.5 download share to 0–1.
+- **Download generation token** for the Parakeet and Cohere rows: a cancelled download that is
+  still unwinding can't overwrite or reset the next download's progress.
+- Long clips on Parakeet v2 (FluidAudio 0.18.6 adds a seam-repair pass over 15 s): identical text
+  to master on 22–33 s clips; inference went 150→120 ms and 180→130 ms on two synthetic clips and
+  130→190 ms on a 22 s real-voice clip (JFK x2). Fine for dictation.

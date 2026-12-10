@@ -850,6 +850,19 @@ struct ContentView: View {
                             .animation(.easeInOut, value: viewModel.transcriptionService.engineError)
                         }
 
+                        if let notice = viewModel.transcriptionService.engineNotice {
+                            HStack(spacing: 6) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundColor(.orange)
+                                    .imageScale(.small)
+                                Text(notice)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                    .lineLimit(2)
+                            }
+                            .padding(.horizontal, 16)
+                        }
+
                         if let errorMessage = viewModel.errorMessage {
                             HStack(spacing: 6) {
                                 Image(systemName: "exclamationmark.triangle.fill")

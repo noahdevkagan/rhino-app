@@ -19,6 +19,22 @@ his feedback email. Not touched: live-preview engine start and media pause still
 Code review fixes in (decisions.md 2026-12-10); Build Check green on fb25dbc. "Stage 0.1.57" is on this branch with a PR to
 master: MERGING THE PR CUTS THE RELEASE (auto-release). Do the Rhino Dev hand test first.
 
+### Cohere Nano opt-in engine (2026-12-08, branch cohere-nano-model, draft PR, bet #154)
+
+FluidAudio 0.18.6 plus a third engine `cohere` (CohereEngine.swift). It is offered in Settings → Models
+(engine card, download about 530 MB) and in the menu-bar picker once installed. It runs in verbatim
+mode on CPU+GPU. See decisions.md 2026-12-08.
+
+Done:
+- Parakeet gate passes on 0.18.6.
+- Accent and synthetic bench numbers are in the PR.
+- Review fixes (2026-12-09): strict ready-to-load check, Parakeet fallback + notice, idle release,
+  progress to 100%, no throwaway load, download cancel race. Long-clip latency is in the PR.
+
+Not done:
+- GUI by hand: the download row, the engine card, selecting Nano, and a real mic dictation.
+- Next: once FluidAudio ships #1243, bump it and switch Nano to the ANE.
+
 ### Rhino Wrapped card (2026-11-20, branch rhino-wrapped, draft PR)
 
 Home card at the bottom of the header, directly above History: 8 fun stats from local history + Share

@@ -74,6 +74,13 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    func selectCohere() {
+        MainActor.assumeIsolated {
+            ModelSelectionStore.shared.select(DictationModelOption(
+                engine: "cohere", identifier: "nano", displayName: "Cohere Nano"))
+        }
+    }
+
     @Published var availableModels: [URL] = []
     
     @Published var downloadableModels: [SettingsDownloadableModel] = []
@@ -519,7 +526,7 @@ class SettingsViewModel: ObservableObject {
 
         // Refresh the model list shown for the now-active engine.
         if selectedEngine == "whisper" { loadAvailableModels() }
-        else if selectedEngine == "fluidaudio" { initializeFluidAudioModels() }
+        else { initializeFluidAudioModels() }
         clampLanguageToSupported()
     }
 
@@ -527,6 +534,10 @@ class SettingsViewModel: ObservableObject {
         downloadableFluidAudioModels = SettingsFluidAudioModels.availableModels.map { model in
             var updatedModel = model
             updatedModel.isDownloaded = isFluidAudioModelDownloaded(version: model.version)
+            return updatedModel
+        } + SettingsFluidAudioModels.cohereModels.map { model in
+            var updatedModel = model
+            updatedModel.isDownloaded = CohereModelStore.isInstalled()
             return updatedModel
         }
     }
@@ -642,6 +653,7 @@ class SettingsViewModel: ObservableObject {
     
     func cancelDownload() {
         downloadTask?.cancel()
+        downloadGeneration &+= 1  // the cancelled task's late callbacks and cleanup now no-op
         if let modelName = downloadingModelName {
             if selectedEngine == "whisper", let model = downloadableModels.first(where: { $0.name == modelName }) {
                 let filename = model.filename
@@ -661,135 +673,130 @@ class SettingsViewModel: ObservableObject {
         downloadPhaseText = nil
     }
 
+    /// Bumped when a Parakeet/Cohere download starts and when any download is cancelled. A
+    /// cancelled task can still be unwinding when the user starts the next download (Cancel
+    /// clears `isDownloading` at once); its progress callbacks and cleanup check this so they
+    /// can't overwrite or wipe the new download's state.
+    private var downloadGeneration = 0
+
+    private func isCurrentDownload(_ generation: Int) -> Bool {
+        generation == downloadGeneration && isDownloading
+    }
+
     @MainActor
-    func downloadFluidAudioModel(_ model: SettingsFluidAudioModel) async throws {
-        guard !isDownloading else { return }
-        
+    private func setFluidAudioRowProgress(_ model: SettingsFluidAudioModel, _ value: Double) {
+        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
+            downloadableFluidAudioModels[index].downloadProgress = value
+        }
+    }
+
+    /// Starts the shared progress state for a Parakeet/Cohere row; returns its generation.
+    @MainActor
+    private func beginFluidAudioDownload(_ model: SettingsFluidAudioModel) -> Int {
+        downloadGeneration &+= 1
         isDownloading = true
         downloadingModelName = model.name
         downloadProgress = 0.0
-        
+        downloadPhaseText = nil
+        setFluidAudioRowProgress(model, 0.0)
+        return downloadGeneration
+    }
+
+    /// Clears the progress state, unless a newer download owns it now.
+    @MainActor
+    private func endFluidAudioDownload(_ model: SettingsFluidAudioModel, generation: Int, succeeded: Bool) {
+        guard generation == downloadGeneration else { return }
         if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-            downloadableFluidAudioModels[index].downloadProgress = 0.0
+            if succeeded { downloadableFluidAudioModels[index].isDownloaded = true }
+            downloadableFluidAudioModels[index].downloadProgress = succeeded ? 1.0 : 0.0
         }
-        
-        var wasCancelled = false
-        
-        downloadTask = Task {
-            do {
-                let version: AsrModelVersion = model.version == "v2" ? .v2 : .v3
-                
-                guard !Task.isCancelled else {
-                    await MainActor.run {
-                        self.isDownloading = false
-                        self.downloadingModelName = nil
-                        self.downloadProgress = 0.0
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                    throw CancellationError()
-                }
-                
-                let models = try await AsrModels.downloadAndLoad(version: version) { [weak self] progress in
-                    Task { @MainActor [weak self] in
-                        guard let self, self.isDownloading else { return }
-                        self.downloadProgress = progress.fractionCompleted
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = progress.fractionCompleted
-                        }
-                        if case .compiling = progress.phase {
-                            self.downloadPhaseText = "Optimizing for this Mac… (one-time, can take a few minutes)"
-                        } else {
-                            self.downloadPhaseText = nil
-                        }
-                    }
-                }
+        isDownloading = false
+        downloadingModelName = nil
+        downloadProgress = succeeded ? 1.0 : 0.0
+        downloadPhaseText = nil
+    }
 
-                guard !Task.isCancelled else {
-                    await MainActor.run {
-                        self.isDownloading = false
-                        self.downloadingModelName = nil
-                        self.downloadProgress = 0.0
+    @MainActor
+    func downloadFluidAudioModel(_ model: SettingsFluidAudioModel) async throws {
+        guard !isDownloading else { return }
+        if model.engine == "cohere" {
+            try await downloadCohereModel(model)
+            return
+        }
+
+        let generation = beginFluidAudioDownload(model)
+        let task = Task {
+            let version: AsrModelVersion = model.version == "v2" ? .v2 : .v3
+            try Task.checkCancellation()
+            let models = try await AsrModels.downloadAndLoad(version: version) { [weak self] progress in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isCurrentDownload(generation) else { return }
+                    self.downloadProgress = progress.fractionCompleted
+                    self.setFluidAudioRowProgress(model, progress.fractionCompleted)
+                    if case .compiling = progress.phase {
+                        self.downloadPhaseText = "Optimizing for this Mac… (one-time, can take a few minutes)"
+                    } else {
                         self.downloadPhaseText = nil
-                        if let index = self.downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            self.downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
                     }
-                    throw CancellationError()
-                }
-
-                await MainActor.run { downloadPhaseText = "Loading model…" }
-                let manager = AsrManager(config: .default)
-                try await manager.loadModels(models)
-                
-                await MainActor.run {
-                    if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                        downloadableFluidAudioModels[index].isDownloaded = true
-                        downloadableFluidAudioModels[index].downloadProgress = 1.0
-                    }
-                    // Just-downloaded model becomes the active selection (persists + reloads
-                    // the engine through the single mutation point).
-                    selectParakeet(model.version)
-                    isDownloading = false
-                    downloadingModelName = nil
-                    downloadProgress = 1.0
-                    downloadPhaseText = nil
-                }
-            } catch is CancellationError {
-                wasCancelled = true
-                await MainActor.run {
-                    isDownloading = false
-                    downloadingModelName = nil
-                    downloadProgress = 0.0
-                    downloadPhaseText = nil
-                    if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                        downloadableFluidAudioModels[index].downloadProgress = 0.0
-                    }
-                }
-                // Don't re-throw CancellationError - it's a manual cancellation
-            } catch {
-                // Check if we were cancelled before the error occurred
-                if Task.isCancelled {
-                    wasCancelled = true
-                    await MainActor.run {
-                        isDownloading = false
-                        downloadingModelName = nil
-                        downloadProgress = 0.0
-                        downloadPhaseText = nil
-                        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                } else {
-                    await MainActor.run {
-                        isDownloading = false
-                        downloadingModelName = nil
-                        downloadProgress = 0.0
-                        downloadPhaseText = nil
-                        if let index = downloadableFluidAudioModels.firstIndex(where: { $0.id == model.id }) {
-                            downloadableFluidAudioModels[index].downloadProgress = 0.0
-                        }
-                    }
-                    throw error
                 }
             }
+            try Task.checkCancellation()
+            await MainActor.run {
+                if self.isCurrentDownload(generation) { self.downloadPhaseText = "Loading model…" }
+            }
+            let manager = AsrManager(config: .default)
+            try await manager.loadModels(models)
+            try Task.checkCancellation()
         }
-        
-        // Handle cancellation gracefully - don't throw if cancelled
+        downloadTask = task
+
         do {
-            try await downloadTask?.value
-        } catch is CancellationError {
-            // Already handled in catch block above, just consume the error
-            wasCancelled = true
+            try await task.value
+            guard isCurrentDownload(generation) else { return }
+            endFluidAudioDownload(model, generation: generation, succeeded: true)
+            // Just-downloaded model becomes the active selection (persists + reloads
+            // the engine through the single mutation point).
+            selectParakeet(model.version)
         } catch {
-            // If we were cancelled, don't throw
-            if !wasCancelled {
-                throw error
-            }
+            // A manual cancel isn't an error, whatever the download threw on its way out.
+            let cancelled = task.isCancelled || error is CancellationError
+            endFluidAudioDownload(model, generation: generation, succeeded: false)
+            if !cancelled { throw error }
         }
     }
-    
+
+    /// Cohere Nano: one explicit, user-initiated download (~505 MB) through FluidAudio's
+    /// ModelHub, then it becomes the active model. Same progress row and Cancel as the
+    /// Parakeet rows. Not loaded here: a load thrown away doubles peak memory next to a
+    /// resident Parakeet and the engine pays it again anyway; the engine loads it when the
+    /// next recording starts (prewarmEngine), as after any model switch.
+    @MainActor
+    private func downloadCohereModel(_ model: SettingsFluidAudioModel) async throws {
+        let generation = beginFluidAudioDownload(model)
+        let task = Task {
+            try await CohereModelStore.download { [weak self] progress in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isCurrentDownload(generation) else { return }
+                    self.downloadProgress = progress.fractionCompleted
+                    self.setFluidAudioRowProgress(model, progress.fractionCompleted)
+                }
+            }
+            try Task.checkCancellation()
+        }
+        downloadTask = task
+
+        do {
+            try await task.value
+            guard isCurrentDownload(generation) else { return }
+            endFluidAudioDownload(model, generation: generation, succeeded: true)
+            selectCohere()
+        } catch {
+            let cancelled = task.isCancelled || error is CancellationError
+            endFluidAudioDownload(model, generation: generation, succeeded: false)
+            if !cancelled { throw error }
+        }
+    }
+
     @MainActor
     func downloadFluidAudioModel() async throws {
         let versionString = AppPreferences.shared.fluidAudioModelVersion
@@ -856,11 +863,17 @@ struct SettingsDownloadableModels {
             url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin?download=true")!,
             size: 574,
             description: "Fastest processing"
-        ),
+        )
         // Distil large-v3 was here briefly — dropped after our FLEURS benchmark: on
         // Metal it matches large-v3-turbo's speed exactly (the shared large encoder
         // dominates short dictation clips) with worse accuracy (8% vs 5.9% WER) and
         // English only. Anyone who downloaded it keeps using it via the on-disk list.
+    ]
+
+    /// Models no longer offered for download. Anyone who already has one keeps using it
+    /// (it stays in the on-disk list), so lookups by filename still cover these.
+    /// Hebrew (ivrit.ai) came from upstream OpenSuperWhisper; hidden Dec 2026, not a Rhino focus.
+    static let hiddenModels = [
         SettingsDownloadableModel(
             name: "Hebrew — ivrit.ai Turbo v3",
             isDownloaded: false,
@@ -872,8 +885,10 @@ struct SettingsDownloadableModels {
         )
     ]
 
+    static var allModels: [SettingsDownloadableModel] { availableModels + hiddenModels }
+
     static func preferredLanguage(forFilename filename: String) -> String? {
-        availableModels.first { $0.filename == filename }?.preferredLanguage
+        allModels.first { $0.filename == filename }?.preferredLanguage
     }
 }
 
@@ -1039,6 +1054,7 @@ struct SettingsView: View {
     @State private var sidebarSearch = ""
     @FocusState private var sidebarSearchFocused: Bool
     @ObservedObject private var micService = MicrophoneService.shared
+    @ObservedObject private var transcriptionService = TranscriptionService.shared
     /// Live permission state for the Dictation tab's Permissions section. The manager re-checks
     /// every second while a window is key, so the rows flip to green as soon as macOS grants.
     @StateObject private var permissions = PermissionsManager()
@@ -1058,6 +1074,7 @@ struct SettingsView: View {
     private func engineDisplayName(_ engine: String) -> String {
         switch engine {
         case "fluidaudio": return "Parakeet"
+        case "cohere": return "Cohere"
         case "whisper": return "Whisper"
         default: return engine
         }
@@ -1208,7 +1225,7 @@ struct SettingsView: View {
         .onAppear {
             previousModelURL = viewModel.selectedModelURL
             launchAtLogin.refresh()
-            if viewModel.selectedEngine == "fluidaudio" {
+            if viewModel.selectedEngine != "whisper" {
                 viewModel.initializeFluidAudioModels()
             }
         }
@@ -1219,7 +1236,7 @@ struct SettingsView: View {
             triggerRevision += 1
         }
         .onChange(of: viewModel.selectedEngine) { _, newEngine in
-            if newEngine == "fluidaudio" {
+            if newEngine != "whisper" {
                 viewModel.initializeFluidAudioModels()
             }
         }
@@ -1317,6 +1334,19 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 24).padding(.top, 12)
 
+            // Cohere is a niche pick, so it gets a small link instead of a third card:
+            // two clear choices for most people, the experiment one click away.
+            HStack {
+                Spacer()
+                Button { browseEngine = "cohere" } label: {
+                    Text(browseEngine == "cohere" ? "Experimental: Cohere Nano" : "Experimental: Cohere Nano ›")
+                        .scaledFont(size: 11, weight: browseEngine == "cohere" ? .semibold : .regular)
+                        .foregroundColor(browseEngine == "cohere" ? STheme.accent : STheme.hint)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 24).padding(.top, 6)
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if browseEngine == "whisper" {
@@ -1333,13 +1363,36 @@ struct SettingsView: View {
                     } else if browseEngine == "fluidaudio" {
                         SSection(title: "Parakeet models") {
                             VStack(spacing: 8) {
-                                ForEach($viewModel.downloadableFluidAudioModels) { $model in
+                                ForEach($viewModel.downloadableFluidAudioModels.filter { $0.wrappedValue.engine == "fluidaudio" },
+                                        id: \.wrappedValue.id) { $model in
                                     FluidAudioModelDownloadItemView(model: $model, viewModel: viewModel)
                                 }
                             }
                         }
                         storageSection(path: AsrModels.defaultCacheDirectory(for: .v3).deletingLastPathComponent().path) {
                             NSWorkspace.shared.open(AsrModels.defaultCacheDirectory(for: .v3).deletingLastPathComponent())
+                        }
+                    } else if browseEngine == "cohere" {
+                        SSection(title: "Cohere models") {
+                            VStack(spacing: 8) {
+                                ForEach($viewModel.downloadableFluidAudioModels.filter { $0.wrappedValue.engine == "cohere" },
+                                        id: \.wrappedValue.id) { $model in
+                                    FluidAudioModelDownloadItemView(model: $model, viewModel: viewModel)
+                                }
+                                if let notice = transcriptionService.engineNotice {
+                                    Text(notice)
+                                        .scaledFont(size: 11)
+                                        .foregroundColor(.orange)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Text("Most people should stay on Parakeet: it's as accurate overall and about 8x faster. Try Nano if you have a South Asian accent (a bit more accurate in our tests) or switch between languages, since it detects the language on its own. No live preview or timestamps.")
+                                    .scaledFont(size: 11)
+                                    .foregroundColor(STheme.hint)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        storageSection(path: CohereModelStore.directory.path) {
+                            NSWorkspace.shared.open(CohereModelStore.directory)
                         }
                     }
                 }
@@ -1403,8 +1456,11 @@ struct SettingsView: View {
             }
 
             SSection(title: "Imported files") {
-                SRow(title: "Include timestamps", hint: "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
+                SRow(title: "Include timestamps", hint: viewModel.selectedEngine == "cohere"
+                        ? "Not available with Cohere Nano. Switch to Parakeet or Whisper for timestamps."
+                        : "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
                     SToggle(isOn: $viewModel.showFileTimestamps)
+                        .disabled(viewModel.selectedEngine == "cohere")
                 }
             }
 
@@ -1860,6 +1916,9 @@ struct SettingsFluidAudioModel: Identifiable {
     let description: String
     var size: Int = 0   // approximate download size, MB
     var downloadProgress: Double = 0.0
+    /// "fluidaudio" (Parakeet, `version` = v2/v3) or "cohere" (Cohere Nano). Both are
+    /// FluidAudio models and share this row view, download progress and Cancel.
+    var engine: String = "fluidaudio"
 
     var sizeString: String {
         let formatter = ByteCountFormatter()
@@ -1884,6 +1943,19 @@ struct SettingsFluidAudioModels {
             isDownloaded: false,
             description: "English-only, higher recall",
             size: 460
+        )
+    ]
+
+    /// Kept out of `availableModels`: that list is Parakeet versions (v2/v3) and feeds the
+    /// AsrModelVersion mapping in ModelCatalog and onboarding.
+    static let cohereModels = [
+        SettingsFluidAudioModel(
+            name: "Cohere Nano",
+            version: "nano",
+            isDownloaded: false,
+            description: "14 languages · auto-detect",
+            size: 530,   // q8 encoder 361 MB + v3 decoder 168 MB (measured from the HF repo)
+            engine: "cohere"
         )
     ]
 }
@@ -1938,14 +2010,19 @@ struct FluidAudioModelDownloadItemView: View {
     @State private var errorMessage = ""
     
     var isSelected: Bool {
-        viewModel.fluidAudioModelVersion == model.version
+        model.engine == "cohere" ? viewModel.selectedEngine == "cohere"
+            : viewModel.fluidAudioModelVersion == model.version
     }
 
     /// The model actually used for transcription: selected *and* its engine is active.
     /// Only the active model shows the solid green check (resolves the two-checkmarks
     /// ambiguity of #139).
     var isActive: Bool {
-        isSelected && viewModel.selectedEngine == "fluidaudio"
+        isSelected && viewModel.selectedEngine == model.engine
+    }
+
+    private func activate() {
+        if model.engine == "cohere" { viewModel.selectCohere() } else { viewModel.selectParakeet(model.version) }
     }
 
     var body: some View {
@@ -2009,7 +2086,7 @@ struct FluidAudioModelDownloadItemView: View {
                     // non-active model shows no "remembered" checkmark (selecting here
                     // activates Parakeet and deselects other engines).
                     Button(action: {
-                        viewModel.selectParakeet(model.version)
+                        activate()
                     }) {
                         Text("Select")
                     }
@@ -2052,7 +2129,7 @@ struct FluidAudioModelDownloadItemView: View {
             // Activate on tap whenever this isn't already the *active* model — even if it's the
             // selected version but Parakeet isn't the active engine (browse ≠ select).
             if model.isDownloaded && !isActive {
-                viewModel.selectParakeet(model.version)
+                activate()
             }
         }
         .alert("Download Error", isPresented: $showError) {

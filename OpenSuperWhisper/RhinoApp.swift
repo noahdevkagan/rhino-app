@@ -726,6 +726,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         let groups: [(label: String, options: [DictationModelOption])] = [
             ("Whisper", ModelCatalog.whisperModels()),
             ("Parakeet", ModelCatalog.parakeetModels()),
+            ("Cohere", ModelCatalog.cohereModels()),
         ]
 
         var addedAnything = false

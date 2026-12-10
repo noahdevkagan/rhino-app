@@ -13,6 +13,8 @@ const releases = [
     date: "December 10, 2026",
     changes: [
       "The recording bubble appears sooner after you press your shortcut, and no longer waits on the level meter starting up.",
+      "New, experimental: Cohere Nano, an on-device speech model that detects the language on its own. Find it under Settings → Models. Parakeet stays the default and is faster for most people.",
+      "Settings → Models no longer lists the Hebrew model. If you already downloaded it, it keeps working.",
     ],
   },
   {

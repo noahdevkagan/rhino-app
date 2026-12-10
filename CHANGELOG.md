@@ -6,6 +6,8 @@ without a `## X.Y.Z` section here (enforced by scripts/githooks/pre-push).
 ## 0.1.57 — 2026-12-10
 
 - The recording bubble appears sooner after you press your shortcut, and no longer waits on the level meter starting up.
+- New, experimental: Cohere Nano, an on-device speech model that detects the language on its own. Find it under Settings → Models. Parakeet stays the default and is faster for most people.
+- Settings → Models no longer lists the Hebrew model. If you already downloaded it, it keeps working.
 
 ## 0.1.56 — 2026-11-24
 

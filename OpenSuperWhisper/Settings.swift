@@ -863,11 +863,17 @@ struct SettingsDownloadableModels {
             url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin?download=true")!,
             size: 574,
             description: "Fastest processing"
-        ),
+        )
         // Distil large-v3 was here briefly — dropped after our FLEURS benchmark: on
         // Metal it matches large-v3-turbo's speed exactly (the shared large encoder
         // dominates short dictation clips) with worse accuracy (8% vs 5.9% WER) and
         // English only. Anyone who downloaded it keeps using it via the on-disk list.
+    ]
+
+    /// Models no longer offered for download. Anyone who already has one keeps using it
+    /// (it stays in the on-disk list), so lookups by filename still cover these.
+    /// Hebrew (ivrit.ai) came from upstream OpenSuperWhisper; hidden Dec 2026, not a Rhino focus.
+    static let hiddenModels = [
         SettingsDownloadableModel(
             name: "Hebrew — ivrit.ai Turbo v3",
             isDownloaded: false,
@@ -879,8 +885,10 @@ struct SettingsDownloadableModels {
         )
     ]
 
+    static var allModels: [SettingsDownloadableModel] { availableModels + hiddenModels }
+
     static func preferredLanguage(forFilename filename: String) -> String? {
-        availableModels.first { $0.filename == filename }?.preferredLanguage
+        allModels.first { $0.filename == filename }?.preferredLanguage
     }
 }
 

@@ -226,7 +226,7 @@ struct HomeHeaderView: View {
             return (match?.name ?? "Cohere Nano", match?.description ?? "14 languages · auto-detect")
         default:
             let filename = URL(fileURLWithPath: option.identifier).lastPathComponent
-            let match = SettingsDownloadableModels.availableModels
+            let match = SettingsDownloadableModels.allModels
                 .first { $0.filename == filename }
             return (match?.name ?? option.displayName,
                     match?.description ?? "Whisper, on-device")

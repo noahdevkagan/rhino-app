@@ -19,6 +19,8 @@ final class SpectrumAnalyzer: ObservableObject {
     /// wanted", which also drops samples that arrive after a stop.
     private let tap = MeterTap()
     private var isRunning = false
+    /// Bumped per start, so a buffer from the previous take's engine is not drawn in this one.
+    private var generation = 0
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
@@ -44,8 +46,10 @@ final class SpectrumAnalyzer: ObservableObject {
     func start() {
         guard !isRunning, fftSetup != nil else { return }
         isRunning = true
+        generation += 1
+        let started = generation
         tap.start(fftSize: fftSize) { [weak self] samples, ranges in
-            Task { @MainActor in self?.consume(samples, ranges: ranges) }
+            Task { @MainActor in self?.consume(samples, ranges: ranges, generation: started) }
         }
     }
 
@@ -57,9 +61,9 @@ final class SpectrumAnalyzer: ObservableObject {
         bands = Array(repeating: 0, count: SpectrumBands.count)
     }
 
-    private func consume(_ samples: [Float], ranges: [Range<Int>]) {
+    private func consume(_ samples: [Float], ranges: [Range<Int>], generation: Int) {
         // A buffer already hopping to main when the take stopped: the bars stay flat.
-        guard isRunning else { return }
+        guard isRunning, generation == self.generation else { return }
         sampleBuffer.append(contentsOf: samples)
         guard sampleBuffer.count >= fftSize else { return }
         // Keep only the newest window; older audio has already been drawn.

@@ -323,6 +323,13 @@ class ShortcutManager {
             ? Self.physicalPressTime(handledAt: now, secondsSinceLastFlagsChange:
                 CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .flagsChanged))
             : now
+        // For the bubble-delay tally only: the same press, backdated past the chord limit, so
+        // a multi-second stall before this handler ran is still measured. A key-combination
+        // trigger has no such clock and counts from the handler.
+        let measuredPressAt = canChord
+            ? now.addingTimeInterval(-min(max(CGEventSource.secondsSinceLastEventType(
+                .hidSystemState, eventType: .flagsChanged), 0), BubbleDelays.maxBackdate))
+            : now
         let press = chords.pressBegan(at: physicalPressAt)
         let awaitingSecondTap = pendingHoldStop != nil
         pendingHoldStop?.cancel()
@@ -354,7 +361,8 @@ class ShortcutManager {
                     IndicatorWindowManager.shared.show(
                         nearPoint: cursorPosition, waitForCaret: needsCaret,
                         chordSettle: Self.bubbleSettle(triggerCanChord: canChord),
-                        pressedAt: physicalPressAt)
+                        pressedAt: physicalPressAt,
+                        delayMeasuredFrom: measuredPressAt)
                 }
                 Diag.measure("vm.startRecording") { vm.startRecording() }
                 self.activeVm = vm

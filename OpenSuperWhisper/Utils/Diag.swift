@@ -168,6 +168,9 @@ enum BubbleDelays {
     static let key = "diag.bubbleDelays"
     /// A reveal this late is one the user notices and waits for.
     static let slowMs = 1000
+    /// The furthest back a press is backdated for this tally: a modifier change older than
+    /// this is not the press that started the take.
+    static let maxBackdate: TimeInterval = 10
 
     struct Tally: Equatable {
         var takes = 0

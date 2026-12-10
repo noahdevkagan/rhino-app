@@ -2644,6 +2644,16 @@ fingerprint + time zone + today's date. Zero network: everything reads Recording
 - The stats cache signature hashes every completed row (id, text, time, app, duration) inside SQLite with a 32-bit FNV-1a scalar function summed over rows: no overflow, order-independent, catches same-length edits. Chosen over an in-memory revision counter so edits from another process on the same DB still invalidate.
 - History refresh re-reads the already-loaded rows (rounded to whole pages) with the current search/app filter and swaps them in without clearing, so SwiftUI diffs by id and keeps scroll.
 
+## 2026-12-09 — The level meter's audio engine starts off the main thread; bubble delay is measured in release
+
+Scott Rivers: "I hold function and have to wait three or 4 seconds for it to pop up." The mic starts on the press (recorder queue) and the bubble is due 0.2 s later, but the reveal timer, the caret reply and both event taps run on main, and `SpectrumAnalyzer.start()` built and started an `AVAudioEngine` there right after `record()` returned (the ~400 ms take-start stall noted in the 0.1.48 chord entry, on an M4 with the built-in mic). On a Bluetooth or slow USB input that call can take seconds, and the bubble waits behind it. This is the likely cause, not a confirmed one: no version, Mac or mic from Scott yet, and no Mac in this session.
+
+Choices: the engine moved to a serial queue inside a small `MeterTap`; main keeps only "meter wanted", which also drops buffers that land after a stop. Start and stop stay ordered on that queue, as the recorder's are on its own. `BubbleDelays` keeps four numbers in defaults (takes, takes over 1 s, last, slowest; press-to-reveal in ms), logs slow ones to the unified log in all builds, and adds one line to the feedback email, next to the chord count. Not done: the live-preview engine (opt-in, off by default) and the media pause still run on main; a Bluetooth mic's own link warm-up (the "Connecting" state) is physics this does not change.
+
+Follow-up (same day): Noah, on the reply: "faster or appear faster." `chordSettleDelay` goes 200 ms → 150 ms, the floor `BubbleRevealGateTests` allows. It is the only deliberate wait before the bubble and the start chime. Measured Fn+↑ chords landed 20–120 ms after the press, and a key the window server has already seen still holds the reveal (up to 3 × 30 ms). Not lower: under ~120 ms the Fn+↑ flash Noah reported on 0.1.49 comes back.
+
+Code review (2026-12-10): the delay tally counted things that are not a dictation bubble (a decoding bubble put back after a chord discard, Command Mode takes at ~0 ms) and capped a pre-handler stall at the chord logic's 1 s backdate. Now only the dictation path is tallied, the tally is cleared on hide and when a take ends unrevealed, and it backdates the press up to 10 s on its own clock (the chord logic keeps its 1 s). The meter drops buffers from a previous take's engine by generation. Left as is: a chord 150–300 ms after the press now shows the bubble before the discard (was 200–300 ms), to be judged by hand in Rhino Dev; the tally is all-time, not per version.
+
 ## 2026-12-08 — Cohere Transcribe 2.0 Nano as an opt-in third engine (Bet #154)
 
 - **FluidAudio 0.15.4 → 0.18.6** for `CoherePipeline`. The rescorer patch is the same one-line change

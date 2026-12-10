@@ -101,6 +101,8 @@ class IndicatorWindowManager: IndicatorViewDelegate {
     private var settlePressedAt: Date?
     private var chordCatchUps = 0
     private var reveal = BubbleRevealGate()
+    /// The trigger press of a recording bubble not yet revealed (see `BubbleDelays`).
+    private var recordingPressedAt: Date?
     private var preparePresentation: (() -> Void)?
 
     /// In the `.decoding` state the bubble's only exit is the pipeline draining — and
@@ -117,15 +119,21 @@ class IndicatorWindowManager: IndicatorViewDelegate {
     
     /// `chordSettle`: hold the bubble hidden this long after `pressedAt` (see
     /// `BubbleRevealGate`); `settleChord` reveals it sooner, and `hide`/a new `show` cancel it.
+    /// `pressedAt`: when the trigger went down, as the chord logic counts it (backdated at most
+    /// `pressBackdateLimit`). `delayMeasuredFrom`: the same press for the press-to-bubble tally
+    /// (`BubbleDelays`), backdated further so a long stall before the handler still shows;
+    /// only a caller that knows the press passes it, and only then is the take tallied.
     func show(nearPoint point: NSPoint? = nil,
               initialState: RecordingState = .recording,
               waitForCaret: Bool = false,
               chordSettle: TimeInterval = 0,
-              pressedAt: Date = Date()) -> IndicatorViewModel {
+              pressedAt: Date? = nil,
+              delayMeasuredFrom: Date? = nil) -> IndicatorViewModel {
         ShareRhino.shared.dismissForRecording()
 
         cancelPendingReveal()
         preparePresentation = nil
+        recordingPressedAt = initialState == .recording ? delayMeasuredFrom : nil
         // While the new bubble settles hidden, a bubble already on screen (the previous take
         // decoding, a notice) stays up where it is until the reveal swaps the content in, rather
         // than blinking off for the settle. A chord or a hide takes it down as usual.
@@ -276,7 +284,7 @@ class IndicatorWindowManager: IndicatorViewDelegate {
             }
         }
         if chordSettle > 0 {
-            settlePressedAt = pressedAt
+            settlePressedAt = pressedAt ?? Date()
             settleTask = Task { [weak self, weak newViewModel] in
                 try? await Task.sleep(for: .seconds(chordSettle))
                 guard !Task.isCancelled, let self, let newViewModel else { return }
@@ -333,6 +341,10 @@ class IndicatorWindowManager: IndicatorViewDelegate {
         // orderFrontRegardless raises only the panel, without taking keyboard focus.
         window.orderFrontRegardless()
         viewModel.isVisible = true
+        if let pressedAt = recordingPressedAt {
+            BubbleDelays.record(ms: Int(Date().timeIntervalSince(pressedAt) * 1000))
+            recordingPressedAt = nil
+        }
         Diag.mark("indicator presented (appActive=\(NSApp.isActive), visible=\(window.isVisible), frame=\(window.frame))")
     }
 
@@ -480,6 +492,7 @@ class IndicatorWindowManager: IndicatorViewDelegate {
 
     func hide() {
         cancelPendingReveal()
+        recordingPressedAt = nil
         preparePresentation = nil
         KeyboardShortcuts.disable(.escape)
         drainObserver?.cancel()
@@ -523,6 +536,8 @@ class IndicatorWindowManager: IndicatorViewDelegate {
         }
 
         viewModel?.state = .decoding
+        // Whatever is revealed from here on is not a recording bubble: don't tally it.
+        recordingPressedAt = nil
         // A take ended before its bubble was revealed (a chord during the settle, or a quick
         // stop): the previous take's decoding bubble was on screen until this take's show()
         // took it down, so put it back now rather than after the settle or caret wait.

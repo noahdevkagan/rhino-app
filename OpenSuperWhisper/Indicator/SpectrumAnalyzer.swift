@@ -15,10 +15,12 @@ final class SpectrumAnalyzer: ObservableObject {
     /// Per-band levels, 0...1, oldest-to-highest frequency. All zeros while stopped.
     @Published private(set) var bands: [Float] = Array(repeating: 0, count: SpectrumBands.count)
 
-    /// Fresh per start(): a long-lived engine stays bound to the device it first saw and
-    /// reads a stale format after AirPods reconnect (see StreamingTranscriptionController).
-    private var engine: AVAudioEngine?
+    /// The audio engine lives off the main thread (`MeterTap`). Main keeps only "is the meter
+    /// wanted", which also drops samples that arrive after a stop.
+    private let tap = MeterTap()
     private var isRunning = false
+    /// Bumped per start, so a buffer from the previous take's engine is not drawn in this one.
+    private var generation = 0
 
     private let fftSize = 1024
     private let log2n: vDSP_Length
@@ -38,54 +40,30 @@ final class SpectrumAnalyzer: ObservableObject {
         if let fftSetup { vDSP_destroy_fftsetup(fftSetup) }
     }
 
+    /// Returns at once. Building and starting an `AVAudioEngine` can take hundreds of
+    /// milliseconds (seconds on a Bluetooth or slow USB input), and the bubble's reveal and the
+    /// hotkey taps are serviced on main, so that work must not run here.
     func start() {
         guard !isRunning, fftSetup != nil else { return }
-
-        let engine = AVAudioEngine()
-        self.engine = engine
-        let input = engine.inputNode
-        guard MicTap.isUsable(input.inputFormat(forBus: 0)) else {
-            self.engine = nil
-            return
-        }
-        let sampleRate = Float(input.inputFormat(forBus: 0).sampleRate)
-        let ranges = SpectrumBands.binRanges(sampleRate: sampleRate, fftSize: fftSize)
-
-        do {
-            try MicTap.install(on: input, bufferSize: 1024, label: "SpectrumAnalyzer") { [weak self] buffer, _ in
-                guard let self, let channel = buffer.floatChannelData?[0] else { return }
-                let incoming = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-                Task { @MainActor in self.consume(incoming, ranges: ranges) }
-            }
-        } catch {
-            // The meter is cosmetic: log and leave the bars flat rather than fail the dictation.
-            self.engine = nil
-            print("SpectrumAnalyzer: couldn't tap the microphone: \(error)")
-            return
-        }
-
-        engine.prepare()
-        do {
-            try engine.start()
-            isRunning = true
-        } catch {
-            input.removeTap(onBus: 0)
-            self.engine = nil
-            print("SpectrumAnalyzer: couldn't start the audio engine: \(error)")
+        isRunning = true
+        generation += 1
+        let started = generation
+        tap.start(fftSize: fftSize) { [weak self] samples, ranges in
+            Task { @MainActor in self?.consume(samples, ranges: ranges, generation: started) }
         }
     }
 
     func stop() {
         guard isRunning else { return }
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        engine = nil
         isRunning = false
+        tap.stop()
         sampleBuffer.removeAll(keepingCapacity: true)
         bands = Array(repeating: 0, count: SpectrumBands.count)
     }
 
-    private func consume(_ samples: [Float], ranges: [Range<Int>]) {
+    private func consume(_ samples: [Float], ranges: [Range<Int>], generation: Int) {
+        // A buffer already hopping to main when the take stopped: the bars stay flat.
+        guard isRunning, generation == self.generation else { return }
         sampleBuffer.append(contentsOf: samples)
         guard sampleBuffer.count >= fftSize else { return }
         // Keep only the newest window; older audio has already been drawn.
@@ -133,5 +111,55 @@ final class SpectrumAnalyzer: ObservableObject {
         var scale = Float(1) / Float(fftSize)
         vDSP_vsmul(magnitudes, 1, &scale, &magnitudes, 1, vDSP_Length(half))
         return magnitudes
+    }
+}
+
+/// The meter's microphone tap. Every engine call runs on one serial queue, so a start and the
+/// stop that follows it stay in order without the main thread waiting on CoreAudio.
+private final class MeterTap: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "com.noahkagan.rhino.meter-tap", qos: .userInitiated)
+    /// Only touched on `queue`. Fresh per start(): a long-lived engine stays bound to the device
+    /// it first saw and reads a stale format after AirPods reconnect (see
+    /// StreamingTranscriptionController).
+    private var engine: AVAudioEngine?
+
+    func start(fftSize: Int, onSamples: @escaping @Sendable ([Float], [Range<Int>]) -> Void) {
+        queue.async { [self] in
+            guard engine == nil else { return }
+            let newEngine = AVAudioEngine()
+            let input = newEngine.inputNode
+            let format = input.inputFormat(forBus: 0)
+            guard MicTap.isUsable(format) else { return }
+            let ranges = SpectrumBands.binRanges(sampleRate: Float(format.sampleRate), fftSize: fftSize)
+
+            do {
+                try MicTap.install(on: input, bufferSize: 1024, label: "SpectrumAnalyzer") { buffer, _ in
+                    guard let channel = buffer.floatChannelData?[0] else { return }
+                    onSamples(Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength))), ranges)
+                }
+            } catch {
+                // The meter is cosmetic: log and leave the bars flat rather than fail the dictation.
+                print("SpectrumAnalyzer: couldn't tap the microphone: \(error)")
+                return
+            }
+
+            newEngine.prepare()
+            do {
+                try newEngine.start()
+                engine = newEngine
+            } catch {
+                input.removeTap(onBus: 0)
+                print("SpectrumAnalyzer: couldn't start the audio engine: \(error)")
+            }
+        }
+    }
+
+    func stop() {
+        queue.async { [self] in
+            guard let engine else { return }
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+            self.engine = nil
+        }
     }
 }

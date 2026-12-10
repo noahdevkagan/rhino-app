@@ -110,9 +110,10 @@ class ShortcutManager {
     /// How long a new take's audible and visible side effects (bubble, start chime, media
     /// pause, paywall) wait, so a chord landing in that time never shows or plays them. The mic
     /// itself starts at once, so no audio is lost. Real Fn+↑ chords in Noah's logs landed
-    /// 20–120 ms after the press; 200 ms covers them with margin and stays under the ~250 ms
-    /// where a late bubble starts to read as lag (see decisions.md 2026-11-13).
-    static let chordSettleDelay: TimeInterval = 0.2
+    /// 20–120 ms after the press; 150 ms covers them, and a key the window server already saw
+    /// holds the reveal a little longer (`BubbleRevealGate.shouldAwaitChord`). It was 200 ms
+    /// until a customer asked for a faster start (see decisions.md 2026-11-13, 2026-12-09).
+    static let chordSettleDelay: TimeInterval = 0.15
 
     /// How long the bubble stays hidden after a trigger press. Only a modifier trigger can be
     /// the start of a chord (Fn+↑); a key-combination trigger or Command Mode shows at once.
@@ -322,6 +323,13 @@ class ShortcutManager {
             ? Self.physicalPressTime(handledAt: now, secondsSinceLastFlagsChange:
                 CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .flagsChanged))
             : now
+        // For the bubble-delay tally only: the same press, backdated past the chord limit, so
+        // a multi-second stall before this handler ran is still measured. A key-combination
+        // trigger has no such clock and counts from the handler.
+        let measuredPressAt = canChord
+            ? now.addingTimeInterval(-min(max(CGEventSource.secondsSinceLastEventType(
+                .hidSystemState, eventType: .flagsChanged), 0), BubbleDelays.maxBackdate))
+            : now
         let press = chords.pressBegan(at: physicalPressAt)
         let awaitingSecondTap = pendingHoldStop != nil
         pendingHoldStop?.cancel()
@@ -353,7 +361,8 @@ class ShortcutManager {
                     IndicatorWindowManager.shared.show(
                         nearPoint: cursorPosition, waitForCaret: needsCaret,
                         chordSettle: Self.bubbleSettle(triggerCanChord: canChord),
-                        pressedAt: physicalPressAt)
+                        pressedAt: physicalPressAt,
+                        delayMeasuredFrom: measuredPressAt)
                 }
                 Diag.measure("vm.startRecording") { vm.startRecording() }
                 self.activeVm = vm

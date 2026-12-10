@@ -7,7 +7,7 @@ export const rhinoPrice = 20;
 
 /** The current DMG. Release scripts check this file links the version being shipped. */
 export const downloadUrl =
-  "https://github.com/noahdevkagan/rhino-releases/releases/download/v0.1.56/Rhino-0.1.56.dmg";
+  "https://github.com/noahdevkagan/rhino-releases/releases/download/v0.1.57/Rhino-0.1.57.dmg";
 
 export const releasesUrl =
   "https://github.com/noahdevkagan/rhino-releases/releases";

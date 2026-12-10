@@ -3,9 +3,9 @@ import Foundation
 
 /// One selectable dictation model across all engines. Used by the menu-bar model picker.
 struct DictationModelOption: Codable, Equatable, Hashable {
-    /// "whisper" | "fluidaudio" — matches AppPreferences.selectedEngine.
+    /// "whisper" | "fluidaudio" | "cohere" — matches AppPreferences.selectedEngine.
     let engine: String
-    /// whisper: model file path; fluidaudio: version ("v2"/"v3").
+    /// whisper: model file path; fluidaudio: version ("v2"/"v3"); cohere: "nano".
     let identifier: String
     let displayName: String
 }
@@ -39,10 +39,16 @@ enum ModelCatalog {
         }
     }
 
+    /// Cohere Transcribe 2.0 Nano, only once downloaded (opt-in from Settings → Models).
+    static func cohereModels() -> [DictationModelOption] {
+        guard CohereModelStore.isInstalled() else { return [] }
+        return [DictationModelOption(engine: "cohere", identifier: "nano", displayName: "Cohere Nano")]
+    }
+
     /// Every usable model across engines. Used to decide whether switching is
     /// even meaningful (one model → nothing to choose).
     static func allAvailable() -> [DictationModelOption] {
-        whisperModels() + parakeetModels()
+        whisperModels() + parakeetModels() + cohereModels()
     }
 
     /// The model currently in effect (active engine + its selected model).
@@ -62,6 +68,8 @@ enum ModelCatalog {
                 identifier: prefs.fluidAudioModelVersion,
                 displayName: prefs.fluidAudioModelVersion
             )
+        case "cohere":
+            return DictationModelOption(engine: "cohere", identifier: "nano", displayName: "Cohere Nano")
         default:
             return nil
         }
@@ -72,6 +80,9 @@ enum ModelCatalog {
         guard let active = activeOption() else { return false }
         if active.engine == "whisper" {
             return FileManager.default.fileExists(atPath: active.identifier)
+        }
+        if active.engine == "cohere" {
+            return CohereModelStore.isInstalled()
         }
         return parakeetModels().contains { $0.identifier == active.identifier }
     }

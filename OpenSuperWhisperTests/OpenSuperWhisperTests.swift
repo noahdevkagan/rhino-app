@@ -619,8 +619,14 @@ final class HebrewIvritSupportTests: XCTestCase {
         }
     }
 
-    func testIvritModelIsAvailableWithCorrectMetadata() {
-        let ivrit = SettingsDownloadableModels.availableModels.first {
+    func testIvritModelIsHiddenFromDownloads() {
+        XCTAssertFalse(SettingsDownloadableModels.availableModels.contains {
+            $0.filename == "ggml-ivrit-large-v3-turbo.bin"
+        })
+    }
+
+    func testIvritModelKeepsMetadataForExistingDownloads() {
+        let ivrit = SettingsDownloadableModels.allModels.first {
             $0.filename == "ggml-ivrit-large-v3-turbo.bin"
         }
         XCTAssertNotNil(ivrit)

@@ -223,7 +223,7 @@ struct HomeHeaderView: View {
                     match?.description ?? "Fast, on-device")
         default:
             let filename = URL(fileURLWithPath: option.identifier).lastPathComponent
-            let match = SettingsDownloadableModels.availableModels
+            let match = SettingsDownloadableModels.allModels
                 .first { $0.filename == filename }
             return (match?.name ?? option.displayName,
                     match?.description ?? "Whisper, on-device")

@@ -9,6 +9,13 @@ export const metadata: Metadata = {
 
 const releases = [
   {
+    version: "0.1.57",
+    date: "December 10, 2026",
+    changes: [
+      "The recording bubble appears sooner after you press your shortcut, and no longer waits on the level meter starting up.",
+    ],
+  },
+  {
     version: "0.1.56",
     date: "November 24, 2026",
     changes: [

@@ -16,6 +16,8 @@ delay tallied in every build (`BubbleDelays`) and appended to the feedback email
 Still to do: ask Scott for version, Mac model, microphone (AirPods/Bluetooth?) and whether it is every take or the
 first after a pause; hand-test the meter bars, a quick tap and Fn+↑ (no bubble flash at 150 ms) in Rhino Dev; after he updates, read the delay line in
 his feedback email. Not touched: live-preview engine start and media pause still run on main.
+Code review fixes in (decisions.md 2026-12-10); Build Check green on fb25dbc. "Stage 0.1.57" is on this branch with a PR to
+master: MERGING THE PR CUTS THE RELEASE (auto-release). Do the Rhino Dev hand test first.
 
 ### Rhino Wrapped card (2026-11-20, branch rhino-wrapped, draft PR)
 

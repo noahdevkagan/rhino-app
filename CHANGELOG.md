@@ -3,6 +3,10 @@
 User-facing notes, newest first. A release tag `vX.Y.Z` cannot be pushed
 without a `## X.Y.Z` section here (enforced by scripts/githooks/pre-push).
 
+## 0.1.57 — 2026-12-10
+
+- The recording bubble appears sooner after you press your shortcut, and no longer waits on the level meter starting up.
+
 ## 0.1.56 — 2026-11-24
 
 - History and Stats now have their own tabs. Stats shows your words, time saved, streak, top apps and your Wrapped for this week, this month, this year or all time, compared with the period before, and you can share any of them.

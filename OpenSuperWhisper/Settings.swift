@@ -1323,9 +1323,21 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 engineCard(tag: "fluidaudio", name: "Parakeet", sub: "Fast, on-device")
                 engineCard(tag: "whisper", name: "Whisper", sub: "Accurate · 99 langs")
-                engineCard(tag: "cohere", name: "Cohere", sub: "Nano · 14 langs · auto-detect")
             }
             .padding(.horizontal, 24).padding(.top, 12)
+
+            // Cohere is a niche pick, so it gets a small link instead of a third card:
+            // two clear choices for most people, the experiment one click away.
+            HStack {
+                Spacer()
+                Button { browseEngine = "cohere" } label: {
+                    Text(browseEngine == "cohere" ? "Experimental: Cohere Nano" : "Experimental: Cohere Nano ›")
+                        .scaledFont(size: 11, weight: browseEngine == "cohere" ? .semibold : .regular)
+                        .foregroundColor(browseEngine == "cohere" ? STheme.accent : STheme.hint)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 24).padding(.top, 6)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -1365,7 +1377,7 @@ struct SettingsView: View {
                                         .foregroundColor(.orange)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
-                                Text("Optional. Cohere Transcribe 2.0 Nano runs on this Mac like Parakeet; it detects the language on its own. No live preview.")
+                                Text("Most people should stay on Parakeet: it's as accurate overall and about 8x faster. Try Nano if you have a South Asian accent (a bit more accurate in our tests) or switch between languages, since it detects the language on its own. No live preview or timestamps.")
                                     .scaledFont(size: 11)
                                     .foregroundColor(STheme.hint)
                                     .fixedSize(horizontal: false, vertical: true)

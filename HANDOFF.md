@@ -12,9 +12,9 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 Scott Rivers (ex Wispr Flow, version and mic unknown): holds Fn, waits 3-4 s for the bubble. By design the mic starts
 on the press and the bubble shows ~0.2 s later, so the likely cause is main blocked at take start (decisions.md
 2026-12-09). Done: level-meter AVAudioEngine setup moved off main (`MeterTap` in SpectrumAnalyzer.swift); press-to-bubble
-delay tallied in every build (`BubbleDelays`) and appended to the feedback email. Not built or run on a Mac (CI only).
+delay tallied in every build (`BubbleDelays`) and appended to the feedback email; bubble/chime settle 200 → 150 ms. Not built or run on a Mac (CI only).
 Still to do: ask Scott for version, Mac model, microphone (AirPods/Bluetooth?) and whether it is every take or the
-first after a pause; hand-test the meter bars and a quick tap in Rhino Dev; after he updates, read the delay line in
+first after a pause; hand-test the meter bars, a quick tap and Fn+↑ (no bubble flash at 150 ms) in Rhino Dev; after he updates, read the delay line in
 his feedback email. Not touched: live-preview engine start and media pause still run on main.
 
 ### Rhino Wrapped card (2026-11-20, branch rhino-wrapped, draft PR)

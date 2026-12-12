@@ -300,6 +300,37 @@ class RecordingStore: ObservableObject {
         return hash
     }
 
+    // MARK: - Sync (decisions.md 2026-12-11)
+
+    /// Every completed dictation, for Sync's scan. Rows Sync skips (empty text) are
+    /// filtered by RhinoDictationPayload.shouldSync, not here.
+    nonisolated func fetchCompletedDictations() async throws -> [Recording] {
+        try await dbQueue.read { db in
+            try Recording
+                .filter(Recording.Columns.status == RecordingStatus.completed.rawValue)
+                .fetchAll(db)
+        }
+    }
+
+    nonisolated func recordingExists(id: UUID) async throws -> Bool {
+        try await dbQueue.read { db in try Recording.fetchOne(db, key: id) != nil }
+    }
+
+    /// Writes a dictation restored from Sync: text and metadata only, no audio file.
+    /// Never replaces a row that is already here. Returns whether it was written.
+    @discardableResult
+    func insertRestoredDictation(_ recording: Recording) async throws -> Bool {
+        let inserted = try await dbQueue.write { db -> Bool in
+            if try Recording.fetchOne(db, key: recording.id) != nil { return false }
+            try recording.insert(db)
+            return true
+        }
+        if inserted {
+            NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil)
+        }
+        return inserted
+    }
+
     /// Only the columns Rhino Wrapped reads, for every completed dictation.
     nonisolated func fetchWrappedDictations() async throws -> [RhinoWrapped.Dictation] {
         try await dbQueue.read { db in
@@ -580,7 +611,15 @@ class RecordingStore: ObservableObject {
         }
     }
 
+    /// Posted when the user deletes dictations (one row, or Clear all), with the ids as
+    /// uuidStrings in userInfo["ids"]. Sync queues these for deletion from the server even
+    /// while it is off. Retention cleanup deliberately does not post it (decisions.md
+    /// 2026-12-11: a per-Mac retention limit must not delete the account's history).
+    static let userDidDeleteRecordingsNotification = Notification.Name("RecordingStore.userDidDeleteRecordings")
+
     func deleteRecording(_ recording: Recording) {
+        NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
+                                        userInfo: ["ids": [recording.id.uuidString]])
         if recording.isPending {
             TranscriptionQueue.shared.cancelRecording(recording.id)
         }
@@ -608,6 +647,10 @@ class RecordingStore: ObservableObject {
         Task {
             do {
                 let allRecordings = try await fetchAllRecordings()
+                await MainActor.run {
+                    NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
+                                                    userInfo: ["ids": allRecordings.map(\.id.uuidString)])
+                }
                 for recording in allRecordings {
                     try? FileManager.default.removeItem(at: recording.url)
                 }

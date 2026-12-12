@@ -65,19 +65,42 @@ echo "hygiene: [2/3] networking call sites classified"
 # configured by SUFeedURL) and Parakeet model downloads (inside FluidAudio).
 ALLOWED_NET_FILES="OpenSuperWhisper/Engines/SenseVoiceModelManager.swift
 OpenSuperWhisper/LLMModelManager.swift
-OpenSuperWhisper/WhisperModelManager.swift"
+OpenSuperWhisper/WhisperModelManager.swift
+OpenSuperWhisper/Sync/SyncService.swift"
+# SyncService.swift is Mouse+Rhino Sync (decisions.md 2026-12-11): the one
+# exception to zero-cloud. Opt-in, off by default, text only, end to end
+# encrypted, and only to meetmouse.com. Checked below.
 
 actual=$(grep -rln "URLSession\|URLRequest\|NWConnection\|CFStream\|NSURLConnection" \
     "$ROOT/OpenSuperWhisper" --include='*.swift' | sed "s|$ROOT/||" | sort)
 unexpected=$(comm -23 <(echo "$actual") <(echo "$ALLOWED_NET_FILES" | sort))
 if [ -n "$unexpected" ]; then
-    echo "  FAIL: unclassified networking call sites (all three known ones are"
-    echo "  user-initiated model downloads — what is this?):"
+    echo "  FAIL: unclassified networking call sites (the known ones are"
+    echo "  user-initiated model downloads and opt-in Sync — what is this?):"
     echo "$unexpected" | sed 's/^/    /'
     fail=1
 else
-    echo "  every networking call site is a user-initiated model download"
+    echo "  every networking call site is a user-initiated model download or opt-in Sync"
 fi
+
+# Sync stays opt-in: only the Sync folder talks to the Sync API, its only host
+# is meetmouse.com (or a local Worker via RHINO_SYNC_API_BASE_URL), nothing
+# registers "syncEnabled" as on by default, and no audio file is ever read for it.
+sync_users=$(grep -rln "SyncService" "$ROOT/OpenSuperWhisper" --include='*.swift' | sed "s|$ROOT/||" | grep -v '^OpenSuperWhisper/Sync/' || true)
+if [ -n "$sync_users" ]; then
+    echo "  FAIL: SyncService used outside OpenSuperWhisper/Sync/:"; echo "$sync_users" | sed 's/^/    /'; fail=1
+fi
+sync_hosts=$(grep -ohE 'https?://[A-Za-z0-9.-]+' "$ROOT/OpenSuperWhisper/Sync/"*.swift | sort -u)
+if [ "$sync_hosts" != "https://meetmouse.com" ]; then
+    echo "  FAIL: Sync talks to something other than https://meetmouse.com:"; echo "$sync_hosts" | sed 's/^/    /'; fail=1
+fi
+if grep -rqE '"syncEnabled"[^\n]*true|register\(defaults:[^)]*syncEnabled' "$ROOT/OpenSuperWhisper" --include='*.swift'; then
+    echo "  FAIL: Sync is registered as on by default"; fail=1
+fi
+if grep -qE 'recordingsDirectory|\.url\b|AVAudio|AVAsset' "$ROOT/OpenSuperWhisper/Sync/SyncManager.swift" "$ROOT/OpenSuperWhisper/Sync/SyncCore.swift"; then
+    echo "  FAIL: Sync code touches audio files (Sync is text only)"; fail=1
+fi
+[ "$fail" = "0" ] && echo "  Sync is opt-in, meetmouse.com only, text only"
 
 echo "hygiene: [3/3] dynamic egress check"
 

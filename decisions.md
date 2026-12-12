@@ -2699,3 +2699,44 @@ Code review (2026-12-10): the delay tally counted things that are not a dictatio
 - Long clips on Parakeet v2 (FluidAudio 0.18.6 adds a seam-repair pass over 15 s): identical text
   to master on 22–33 s clips; inference went 150→120 ms and 180→130 ms on two synthetic clips and
   130→190 ms on a 22 s real-voice clip (JFK x2). Fine for dictation.
+
+## 2026-12-11 — Mouse+Rhino Sync: the one exception to zero-cloud (Bet #155)
+
+**Exception to the 2026-08-10 HARD CONSTRAINT.** Rhino may send data off the Mac in exactly one
+case: the user turns on Settings → Sync (the $5/month Mouse+Rhino Sync subscription shared with
+MeetMouse). Rules, all enforced by tests/hygiene or tests/sync:
+- Off by default. With it off, the only Sync code that runs queues explicit deletes locally; no
+  socket is opened. The dynamic egress check still transcribes with zero non-loopback sockets.
+- Text only: each completed dictation's text plus date, duration, source app name, word count and
+  model. Never audio, never window titles or URLs (they can carry document names and private links).
+- End to end encrypted with the account key before upload; the server stores sealed bytes.
+- One host: meetmouse.com (the Worker in the MeetMouse repo), via `OpenSuperWhisper/Sync/SyncService.swift`,
+  the only networking file besides the model managers.
+Privacy copy that says nothing leaves the Mac now says "unless you turn on Sync" (homepage; other
+marketing pages listed in HANDOFF.md).
+
+**Ported, not reinvented.** SyncCore's crypto is MeetMouse's verbatim, labels included ("meetmouse-sync-…"):
+one account key and one format, so MeetMouse and the web app can read Rhino items. tests/sync pins
+MeetMouse's vectors byte for byte. SyncManager carries MeetMouse's review fixes: envelope
+fingerprint beside the key (a key from before Start over is dropped), the unconfirmed recovery key
+persisted until "I saved it", the cursor only advancing past handled items, deletes queued while
+off, and a change-skip on scan.
+
+**One item per dictation, named by its UUID.** item id = itemID(accountKey, "rhino", uuidString). Noah's
+history is ~270 dictations averaging ~550 characters, far under the per-account item cap. Only
+completed dictations with non-empty text sync. The scan's change-skip is `completedHistorySignature`
+(Rhino's analog of MeetMouse's mtime/size): unchanged signature, no rows read.
+
+**Explicit deletes propagate; retention does not.** Deleting a row or Clear all posts
+`userDidDeleteRecordingsNotification` and queues a server delete (even while off). Rows removed by
+the Retention setting are only forgotten locally (and remembered as known so restore doesn't bring
+them back): retention is per Mac, and a small limit on a new Mac must not wipe the account.
+
+**Restore only adds.** Rows come down with the same UUID, status completed and no audio
+(`fileName` "synced-<uuid>.wav", never written). Never overwrites or deletes a local row; remote
+tombstones are not applied (same as MeetMouse).
+
+**Unlock is recovery key only, sign-in is code only.** MeetMouse's one-time pairing seals the items
+key, not the account key, so it can't unlock a second app (item ids need the account key). The
+Worker's returnUrl allowlist doesn't include `rhinovoice://`, so Rhino skips the magic link and asks
+for the 6-digit code.

@@ -19,7 +19,7 @@ const steps = [
 const features = [
   {
     title: "Nothing goes to the cloud",
-    body: "Your voice is turned into text on your Mac, and the AI cleanup runs there too. There is no cloud model to switch on, no account, and no tracking. Turn off Wi-Fi and dictation still works.",
+    body: "Your voice is turned into text on your Mac, and the AI cleanup runs there too. There is no cloud model to switch on, no account, and no tracking. Turn off Wi-Fi and dictation still works. Nothing leaves your Mac unless you turn on Sync, which backs up your dictation text, encrypted so we can't read it, and never your audio.",
   },
   {
     title: "It learns how you spell things",

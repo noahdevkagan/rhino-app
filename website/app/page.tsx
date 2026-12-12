@@ -18,8 +18,8 @@ const steps = [
 
 const features = [
   {
-    title: "Nothing goes to the cloud",
-    body: "Your voice is turned into text on your Mac, and the AI cleanup runs there too. There is no cloud model to switch on, no account, and no tracking. Turn off Wi-Fi and dictation still works.",
+    title: "Nothing goes to the cloud unless you turn on Sync",
+    body: "Your voice is turned into text on your Mac, and the AI cleanup runs there too. There is no cloud model to switch on, no account needed, and no tracking. Turn off Wi-Fi and dictation still works. Nothing leaves your Mac unless you turn on Sync, which backs up your dictation text, encrypted so we can't read it, and never your audio.",
   },
   {
     title: "It learns how you spell things",
@@ -80,7 +80,7 @@ const faq = [
   {
     question: "Does my voice or my text leave my Mac?",
     answer:
-      "No. Audio, transcripts, history and the AI cleanup pass all stay on your Mac. Rhino only reaches the network to check for signed app updates and to download speech models you explicitly ask for.",
+      "Not unless you turn on Sync. Audio, transcripts, history and the AI cleanup pass all stay on your Mac. Rhino only reaches the network to check for signed app updates, to download speech models you explicitly ask for, and, if you turn on Sync, to back up your dictation text encrypted so we can't read it. Your audio never leaves your Mac.",
   },
   {
     question: "Does Rhino work offline?",
@@ -132,7 +132,7 @@ const jsonLd = [
     operatingSystem: "macOS 14 or later, Apple silicon",
     applicationCategory: "BusinessApplication",
     description:
-      "Rhino Voice is a free, private dictation app for Mac. Hold Fn, talk, and release, and your words are typed into any app. It also turns audio and video files into transcripts. Speech recognition and AI cleanup run entirely on your Mac, with no account and nothing sent to the cloud.",
+      "Rhino Voice is a free, private dictation app for Mac. Hold Fn, talk, and release, and your words are typed into any app. It also turns audio and video files into transcripts. Speech recognition and AI cleanup run entirely on your Mac, with no account needed and nothing sent to the cloud unless you turn on Sync.",
     url: "https://rhinovoice.app/",
     author: { "@type": "Person", name: "Noah Kagan" },
     offers: {
@@ -179,8 +179,8 @@ export default function Home() {
           <p className="hero-description">
             Hold one key, say it, let go. Your words show up in any app: email,
             Slack, docs, ChatGPT. It&apos;s fast, it learns your names, and it
-            saves hours of typing. Nothing goes to the cloud, so it works even
-            with Wi-Fi off.
+            saves hours of typing. Nothing goes to the cloud unless you turn on
+            Sync, so it works even with Wi-Fi off.
           </p>
           <HeroCta />
           <p className="purchase-note">

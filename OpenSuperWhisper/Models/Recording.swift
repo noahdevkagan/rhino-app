@@ -77,6 +77,14 @@ struct Recording: Identifiable, Codable, FetchableRecord, PersistableRecord, Equ
         Self.recordingsDirectory.appendingPathComponent(fileName)
     }
     
+    /// Restored by Sync from another Mac: text only, no audio file was ever
+    /// written at `url` (decisions.md 2026-12-11). Play and regenerate are hidden.
+    var isSyncRestored: Bool {
+        fileName.hasPrefix(Self.syncRestoredPrefix)
+    }
+
+    static let syncRestoredPrefix = "synced-"
+
     var isPending: Bool {
         status == .pending || status == .converting || status == .transcribing
     }
@@ -262,7 +270,8 @@ class RecordingStore: ObservableObject {
     }
 
     /// Fingerprint of the completed history: count, newest timestamp and a content hash of
-    /// every row's id, text, time, app and duration. The stats cache recomputes only when
+    /// every row's id, text, time, app, duration and model
+    /// (model is in Sync's payload, so a regenerate that keeps the text still re-uploads). The stats cache recomputes only when
     /// it changes (progress updates post recordingsDidUpdate many times per dictation),
     /// and the hash catches edits that keep the text the same length.
     nonisolated func completedHistorySignature() async throws -> String {
@@ -273,7 +282,7 @@ class RecordingStore: ObservableObject {
     nonisolated static func historySignature(_ db: Database) throws -> String {
         let row = try Row.fetchOne(db, sql: """
             SELECT COUNT(*), MAX(timestamp),
-                   SUM(\(rowHashFunctionName)(id, transcription, timestamp, sourceAppName, duration))
+                   SUM(\(rowHashFunctionName)(id, transcription, timestamp, sourceAppName, duration, modelUsed))
             FROM recordings WHERE status = ?
             """, arguments: [RecordingStatus.completed.rawValue])
         // Raw values: no decoding, so the stored date format doesn't matter.
@@ -286,7 +295,7 @@ class RecordingStore: ObservableObject {
     /// 32-bit FNV-1a of a row's fields. 32 bits so SUM over the table can't overflow
     /// SQLite's 64-bit integers; the sum makes the result independent of row order.
     nonisolated static var rowHashFunction: DatabaseFunction {
-        DatabaseFunction(rowHashFunctionName, argumentCount: 5, pure: true) { values in
+        DatabaseFunction(rowHashFunctionName, argumentCount: 6, pure: true) { values in
             Int64(rowHash(values.map(\.description)))
         }
     }
@@ -298,6 +307,37 @@ class RecordingStore: ObservableObject {
             for byte in field.utf8 { hash = (hash ^ UInt32(byte)) &* 16_777_619 }
         }
         return hash
+    }
+
+    // MARK: - Sync (decisions.md 2026-12-11)
+
+    /// Every completed dictation, for Sync's scan. Rows Sync skips (empty text) are
+    /// filtered by RhinoDictationPayload.shouldSync, not here.
+    nonisolated func fetchCompletedDictations() async throws -> [Recording] {
+        try await dbQueue.read { db in
+            try Recording
+                .filter(Recording.Columns.status == RecordingStatus.completed.rawValue)
+                .fetchAll(db)
+        }
+    }
+
+    nonisolated func recordingExists(id: UUID) async throws -> Bool {
+        try await dbQueue.read { db in try Recording.fetchOne(db, key: id) != nil }
+    }
+
+    /// Writes a dictation restored from Sync: text and metadata only, no audio file.
+    /// Never replaces a row that is already here. Returns whether it was written.
+    @discardableResult
+    func insertRestoredDictation(_ recording: Recording) async throws -> Bool {
+        let inserted = try await dbQueue.write { db -> Bool in
+            if try Recording.fetchOne(db, key: recording.id) != nil { return false }
+            try recording.insert(db)
+            return true
+        }
+        if inserted {
+            NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil)
+        }
+        return inserted
     }
 
     /// Only the columns Rhino Wrapped reads, for every completed dictation.
@@ -580,7 +620,20 @@ class RecordingStore: ObservableObject {
         }
     }
 
-    func deleteRecording(_ recording: Recording) {
+    /// Posted when the user deletes dictations (one row via deleteRecording(_:userInitiated: true),
+    /// or Clear all), with the ids as uuidStrings in userInfo["ids"]. Sync queues these for deletion from the server even
+    /// while it is off. Retention cleanup deliberately does not post it (decisions.md
+    /// 2026-12-11: a per-Mac retention limit must not delete the account's history).
+    static let userDidDeleteRecordingsNotification = Notification.Name("RecordingStore.userDidDeleteRecordings")
+
+    /// `userInitiated`: the person deleted this row, so Sync deletes it from the
+    /// server too. Automatic cleanup (a queued job whose audio vanished) passes
+    /// false and only removes it here.
+    func deleteRecording(_ recording: Recording, userInitiated: Bool = false) {
+        if userInitiated {
+            NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
+                                            userInfo: ["ids": [recording.id.uuidString]])
+        }
         if recording.isPending {
             TranscriptionQueue.shared.cancelRecording(recording.id)
         }
@@ -608,6 +661,10 @@ class RecordingStore: ObservableObject {
         Task {
             do {
                 let allRecordings = try await fetchAllRecordings()
+                await MainActor.run {
+                    NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
+                                                    userInfo: ["ids": allRecordings.map(\.id.uuidString)])
+                }
                 for recording in allRecordings {
                     try? FileManager.default.removeItem(at: recording.url)
                 }

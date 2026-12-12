@@ -65,19 +65,68 @@ echo "hygiene: [2/3] networking call sites classified"
 # configured by SUFeedURL) and Parakeet model downloads (inside FluidAudio).
 ALLOWED_NET_FILES="OpenSuperWhisper/Engines/SenseVoiceModelManager.swift
 OpenSuperWhisper/LLMModelManager.swift
-OpenSuperWhisper/WhisperModelManager.swift"
+OpenSuperWhisper/WhisperModelManager.swift
+OpenSuperWhisper/Sync/SyncService.swift"
+# SyncService.swift is Mouse+Rhino Sync (decisions.md 2026-12-11): the one
+# exception to zero-cloud. Opt-in, off by default, text only, end to end
+# encrypted, and only to meetmouse.com. Checked below.
 
 actual=$(grep -rln "URLSession\|URLRequest\|NWConnection\|CFStream\|NSURLConnection" \
     "$ROOT/OpenSuperWhisper" --include='*.swift' | sed "s|$ROOT/||" | sort)
 unexpected=$(comm -23 <(echo "$actual") <(echo "$ALLOWED_NET_FILES" | sort))
 if [ -n "$unexpected" ]; then
-    echo "  FAIL: unclassified networking call sites (all three known ones are"
-    echo "  user-initiated model downloads — what is this?):"
+    echo "  FAIL: unclassified networking call sites (the known ones are"
+    echo "  user-initiated model downloads and opt-in Sync — what is this?):"
     echo "$unexpected" | sed 's/^/    /'
     fail=1
 else
-    echo "  every networking call site is a user-initiated model download"
+    echo "  every networking call site is a user-initiated model download or opt-in Sync"
 fi
+
+# Sync stays opt-in: only the Sync folder talks to the Sync API, its only host
+# is meetmouse.com (or a local Worker via RHINO_SYNC_API_BASE_URL), nothing
+# registers "syncEnabled" as on by default, and no audio file is ever read for it.
+sync_users=$(grep -rln "SyncService" "$ROOT/OpenSuperWhisper" --include='*.swift' | sed "s|$ROOT/||" | grep -v '^OpenSuperWhisper/Sync/' || true)
+if [ -n "$sync_users" ]; then
+    echo "  FAIL: SyncService used outside OpenSuperWhisper/Sync/:"; echo "$sync_users" | sed 's/^/    /'; fail=1
+fi
+sync_hosts=$(grep -ohE 'https?://[A-Za-z0-9.-]+' "$ROOT/OpenSuperWhisper/Sync/"*.swift | sort -u)
+if [ "$sync_hosts" != "https://meetmouse.com" ]; then
+    echo "  FAIL: Sync talks to something other than https://meetmouse.com:"; echo "$sync_hosts" | sed 's/^/    /'; fail=1
+fi
+# Default-on check: no registered default, property-wrapper default or
+# set(true, forKey:) for the Sync switch anywhere except turnOn(), the one
+# place the person's own click lands. Matches the literal key and the
+# enabledKey constant, across line breaks.
+if ! default_on=$(python3 - "$ROOT/OpenSuperWhisper" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+key = r'(?:"syncEnabled"|(?:Self|SyncManager)\.enabledKey|\benabledKey\b)'
+problems = []
+for path in sorted(root.rglob("*.swift")):
+    text = path.read_text(errors="replace")
+    rel = path.relative_to(root.parent)
+    for m in re.finditer(r'register\(\s*defaults\s*:(.*?)\)', text, re.S):
+        if re.search(key, m.group(1)):
+            problems.append(f"{rel}: registers the Sync switch as a default")
+    for m in re.finditer(r'"syncEnabled"[^)\n]*defaultValue\s*:\s*true', text):
+        problems.append(f"{rel}: Sync switch defaults to true")
+    for m in re.finditer(r'set\(\s*true\s*,\s*forKey\s*:\s*' + key, text):
+        start = text.rfind("func ", 0, m.start())
+        owner = re.match(r'func\s+(\w+)', text[start:]) if start >= 0 else None
+        if not (path.name == "SyncManager.swift" and owner and owner.group(1) == "turnOn"):
+            line = text.count("\n", 0, m.start()) + 1
+            problems.append(f"{rel}:{line}: turns Sync on outside turnOn() ({owner.group(1) if owner else '?'})")
+print("\n".join(problems))
+sys.exit(1 if problems else 0)
+PY
+); then
+    echo "  FAIL: Sync can be on without the person turning it on:"; echo "$default_on" | sed 's/^/    /'; fail=1
+fi
+if grep -qE 'recordingsDirectory|\.url\b|AVAudio|AVAsset' "$ROOT/OpenSuperWhisper/Sync/SyncManager.swift" "$ROOT/OpenSuperWhisper/Sync/SyncCore.swift"; then
+    echo "  FAIL: Sync code touches audio files (Sync is text only)"; fail=1
+fi
+[ "$fail" = "0" ] && echo "  Sync is opt-in, meetmouse.com only, text only"
 
 echo "hygiene: [3/3] dynamic egress check"
 

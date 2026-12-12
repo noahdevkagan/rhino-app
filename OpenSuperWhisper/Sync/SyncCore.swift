@@ -294,6 +294,13 @@ struct SyncLedger: Codable, Equatable, Sendable {
     /// MeetMouse's mtime/size skip: while it is unchanged the scan reads no
     /// rows at all.
     var historySignature: String?
+    /// The dictation whose upload is on the wire right now. Not saved: it
+    /// only matters between beginUpload and completeUpload/fail.
+    var uploading: String?
+
+    enum CodingKeys: String, CodingKey {
+        case entries, queue, cursor, knownRemote, historySignature
+    }
 
     init() {}
 
@@ -324,11 +331,13 @@ struct SyncLedger: Codable, Equatable, Sendable {
 
     /// A job already waiting for the same dictation and operation is kept as
     /// it is, so its backoff survives the next scan queueing it again. A
-    /// delete for something never uploaded just cancels its upload.
+    /// delete for something never uploaded just cancels its upload, unless
+    /// its first upload is on the wire: that one may land, so the delete
+    /// stays queued and runs after it.
     mutating func enqueue(_ name: String, _ operation: Operation) {
         if queue.contains(where: { $0.name == name && $0.operation == operation }) { return }
         queue.removeAll { $0.name == name }
-        if operation == .delete && entries[name] == nil { return }
+        if operation == .delete && entries[name] == nil && uploading != name { return }
         queue.append(Job(name: name, operation: operation))
     }
 
@@ -366,7 +375,16 @@ struct SyncLedger: Codable, Equatable, Sendable {
         queue.first { $0.notBefore <= now }
     }
 
+    /// Call before an upload goes on the wire, so a delete that arrives
+    /// while it is in flight is kept (see enqueue).
+    mutating func beginUpload(_ name: String) {
+        uploading = name
+    }
+
+    /// The upload landed. If the dictation was deleted meanwhile, its delete
+    /// job is still queued and now has an entry (and item id) to delete.
     mutating func completeUpload(_ name: String, itemID: String, hash: String, version: Int?) {
+        if uploading == name { uploading = nil }
         entries[name] = Entry(itemID: itemID, hash: hash, version: version)
         queue.removeAll { $0.name == name && $0.operation == .upload }
     }
@@ -378,14 +396,20 @@ struct SyncLedger: Codable, Equatable, Sendable {
 
     /// Drops a job for good (the dictation is gone, or it can never upload).
     mutating func drop(_ name: String) {
+        if uploading == name { uploading = nil }
         queue.removeAll { $0.name == name }
     }
 
     /// Backs the job off: 30 s, 1 min, 2 min … capped at 6 h. After
     /// `maxAttempts` it waits the full 6 h each time rather than giving up,
     /// so a long outage still ends with everything uploaded.
-    mutating func fail(_ name: String, now: Date) {
-        guard let index = queue.firstIndex(where: { $0.name == name }) else { return }
+    /// `operation` picks the job when both an upload and a delete could be
+    /// queued; a failed upload whose job a delete replaced backs nothing off.
+    mutating func fail(_ name: String, operation: Operation? = nil, now: Date) {
+        if uploading == name { uploading = nil }
+        guard let index = queue.firstIndex(where: {
+            $0.name == name && (operation == nil || $0.operation == operation)
+        }) else { return }
         var job = queue.remove(at: index)
         job.attempts += 1
         job.notBefore = now.addingTimeInterval(Self.backoff(attempts: job.attempts))
@@ -407,12 +431,35 @@ enum SyncRestore {
         case write
         case alreadyHere
         case unsafe
+        /// "Save transcription history" is off: nothing is written, and the
+        /// item counts as handled so the cursor moves past it.
+        case historyOff
     }
 
-    static func decide(_ payload: RhinoDictationPayload, existingIDs: Set<String>) -> Decision {
+    static func decide(_ payload: RhinoDictationPayload, existingIDs: Set<String>,
+                       saveHistory: Bool = true) -> Decision {
         guard payload.kind == "dictation", let uuid = payload.uuid,
               !payload.text.isEmpty else { return .unsafe }
-        return existingIDs.contains(uuid.uuidString) ? .alreadyHere : .write
+        if existingIDs.contains(uuid.uuidString) { return .alreadyHere }
+        return saveHistory ? .write : .historyOff
+    }
+}
+
+/// Before every pass: is the account key this Mac holds still the account's?
+/// A missing envelope is another device's Start over in progress (it deletes
+/// the envelope, then puts a new one): this Mac stops and waits, and never
+/// creates an envelope on its own, or it would race that device.
+enum SyncKeyCheck: Equatable {
+    case current
+    /// A different envelope: the key here opens nothing. Ask for the new
+    /// recovery key.
+    case replaced
+    /// No envelope: reset on another device. Wait for the person.
+    case missing
+
+    static func decide(envelopeFingerprint: String?, localFingerprint: String?) -> SyncKeyCheck {
+        guard let envelopeFingerprint else { return .missing }
+        return envelopeFingerprint == localFingerprint ? .current : .replaced
     }
 }
 

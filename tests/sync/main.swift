@@ -147,6 +147,38 @@ struct SyncTests {
         ledger.noteDeleted(["N"])
         check(ledger.queue.isEmpty, "deleting a never-uploaded dictation just cancels its upload")
 
+        // A delete while the first upload is on the wire: the upload may land,
+        // so the delete stays queued and runs after it (review fix).
+        var flight = SyncLedger()
+        flight.noteContent(name: "F", hash: "hf")
+        flight.beginUpload("F")
+        flight.noteDeleted(["F"])
+        check(flight.queue.map(\.operation) == [.delete], "a delete during an in-flight upload is kept")
+        flight.completeUpload("F", itemID: "ID-F", hash: "hf", version: 1)
+        check(flight.nextJob(now: now)?.operation == .delete && flight.entries["F"]?.itemID == "ID-F",
+              "after the upload lands, the delete runs against its item")
+        flight.applyScan(present: [:])
+        check(flight.queue.map(\.name) == ["F"] && !flight.knownRemote.contains("ID-F"),
+              "the scan keeps that delete instead of forgetting the item")
+        flight.completeDelete("F")
+        check(flight.entries.isEmpty && flight.queue.isEmpty, "then it is deleted from the server")
+        var failedFlight = SyncLedger()
+        failedFlight.noteContent(name: "G", hash: "hg")
+        failedFlight.beginUpload("G")
+        failedFlight.noteDeleted(["G"])
+        failedFlight.fail("G", operation: .upload, now: now)
+        check(failedFlight.uploading == nil && failedFlight.nextJob(now: now)?.operation == .delete,
+              "a failed upload leaves the delete ready (it may have reached the server)")
+        var idle = SyncLedger()
+        idle.noteContent(name: "H", hash: "hh")
+        idle.beginUpload("H")
+        idle.completeUpload("H", itemID: "ID-H", hash: "hh", version: 1)
+        idle.noteContent(name: "I", hash: "hi")
+        idle.noteDeleted(["I"])
+        check(idle.uploading == nil && idle.queue.isEmpty, "with nothing in flight, a never-uploaded delete still just cancels")
+        let flightJSON = try JSONEncoder().encode(flight)
+        check(!(String(data: flightJSON, encoding: .utf8) ?? "").contains("uploading"), "the in-flight marker isn't saved")
+
         // Deletes made while Sync is off survive a scan and reach the server later.
         var offLedger = SyncLedger()
         offLedger.completeUpload("D", itemID: "ID-D", hash: "h", version: 1)
@@ -183,6 +215,16 @@ struct SyncTests {
         check(SyncRestore.decide(payload, existingIDs: [dictationID]) == .alreadyHere, "one already here is not")
         let badID = RhinoDictationPayload(id: "../etc", text: "x", startedAt: now, durationSec: 1, app: nil, model: nil)
         check(SyncRestore.decide(badID, existingIDs: []) == .unsafe, "a non-UUID id is refused")
+        check(SyncRestore.decide(payload, existingIDs: [], saveHistory: false) == .historyOff,
+              "with Save transcription history off nothing is written")
+        check(SyncRestore.decide(payload, existingIDs: [dictationID], saveHistory: false) == .alreadyHere,
+              "history off: one already here is still just here")
+
+        // Key check before every pass.
+        check(SyncKeyCheck.decide(envelopeFingerprint: "a", localFingerprint: "a") == .current, "same envelope: keep syncing")
+        check(SyncKeyCheck.decide(envelopeFingerprint: "b", localFingerprint: "a") == .replaced, "new envelope: ask for the new key")
+        check(SyncKeyCheck.decide(envelopeFingerprint: nil, localFingerprint: "a") == .missing,
+              "no envelope (Start over in progress elsewhere): wait, don't create one")
         var meeting = payload
         meeting.kind = "meeting"
         check(SyncRestore.decide(meeting, existingIDs: []) == .unsafe, "a non-dictation item is refused")

@@ -221,7 +221,7 @@ class ContentViewModel: ObservableObject {
     }
     
     func deleteRecording(_ recording: Recording) {
-        recordingStore.deleteRecording(recording)
+        recordingStore.deleteRecording(recording, userInitiated: true)
         if let index = recordings.firstIndex(where: { $0.id == recording.id }) {
             recordings.remove(at: index)
         }
@@ -1246,20 +1246,23 @@ struct RecordingRow: View {
 
                 HStack(spacing: 16) {
                     if !isPending && recording.status != .failed && (isHovered || isPlaying) {
-                        Button(action: {
-                            if isPlaying {
-                                audioRecorder.stopPlaying()
-                            } else {
-                                audioRecorder.playRecording(url: recording.url)
+                        // Rows restored by Sync have no audio to play.
+                        if !recording.isSyncRestored {
+                            Button(action: {
+                                if isPlaying {
+                                    audioRecorder.stopPlaying()
+                                } else {
+                                    audioRecorder.playRecording(url: recording.url)
+                                }
+                            }) {
+                                Image(systemName: isPlaying ? "stop.circle.fill" : "play.circle.fill")
+                                    .scaledFont(size: 20)
+                                    .foregroundColor(isPlaying ? .red : ThemePalette.iconAccent(colorScheme))
+                                    .contentTransition(.symbolEffect(.replace))
                             }
-                        }) {
-                            Image(systemName: isPlaying ? "stop.circle.fill" : "play.circle.fill")
-                                .scaledFont(size: 20)
-                                .foregroundColor(isPlaying ? .red : ThemePalette.iconAccent(colorScheme))
-                                .contentTransition(.symbolEffect(.replace))
+                            .buttonStyle(.plain)
+                            .transition(.opacity)
                         }
-                        .buttonStyle(.plain)
-                        .transition(.opacity)
 
                         Button(action: {
                             NSPasteboard.general.clearContents()
@@ -1285,7 +1288,8 @@ struct RecordingRow: View {
                         .transition(.opacity)
                     }
 
-                    if (recording.status == .completed || recording.status == .failed) && isHovered {
+                    if (recording.status == .completed || recording.status == .failed) && isHovered
+                        && !recording.isSyncRestored {
                         // Two controls: the icon reruns with the current model; the visible
                         // chevron opens a picker that reruns once with a specific model without
                         // changing the default. The chevron is the discoverable affordance. (F3)

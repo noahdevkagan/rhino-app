@@ -59,6 +59,9 @@ final class SyncManager {
         case subscribe
         case enterRecoveryKey
         case saveRecoveryKey(String)
+        /// Another device deleted the envelope (Start over). Wait for the
+        /// person: enter the new key, or set up again from this Mac.
+        case resetElsewhere
         case on
     }
 
@@ -77,6 +80,10 @@ final class SyncManager {
     static let emailKey = "syncEmail"
     /// `SyncCrypto.envelopeFingerprint` of the envelope the Keychain key belongs to.
     static let keyFingerprintKey = "syncKeyFingerprint"
+    /// Set when the envelope vanished or changed under a running Sync. While
+    /// set, setup never creates an envelope on its own (that would race the
+    /// device doing Start over); only "Set up again" does.
+    static let resetElsewhereKey = "syncResetElsewhere"
     nonisolated static let app = SyncService.app
     static let deviceName = Host.current().localizedName ?? "Mac"
 
@@ -173,6 +180,23 @@ final class SyncManager {
         run { await self.continueSetup() }
     }
 
+    /// "Sync was reset on another device": look again. Goes to the recovery
+    /// key step once that device has put its new envelope.
+    func checkAfterReset() {
+        run {
+            await self.continueSetup()
+            if self.stage == .resetElsewhere {
+                self.show("Sync isn't set up again yet. Finish on the other device, or set up again from this Mac.")
+            }
+        }
+    }
+
+    /// The explicit choice to make a new envelope from this Mac after a reset.
+    func setUpAgainAfterReset() {
+        UserDefaults.standard.removeObject(forKey: Self.resetElsewhereKey)
+        run { await self.continueSetup() }
+    }
+
     func enterRecoveryKey(_ text: String) {
         guard let recovery = RecoveryKey.parse(text) else {
             return show("That isn't a recovery key. It's 32 letters and numbers in groups of 4.", error: true)
@@ -208,6 +232,7 @@ final class SyncManager {
         run {
             try await self.service.deleteEverything(token: token)
             self.dropAccountKey()
+            UserDefaults.standard.removeObject(forKey: Self.resetElsewhereKey)
             await self.continueSetup()
         }
     }
@@ -240,6 +265,7 @@ final class SyncManager {
                 // MeetMouse) or from another account: it opens nothing.
                 dropAccountKey()
             }
+            if envelope != nil { UserDefaults.standard.removeObject(forKey: Self.resetElsewhereKey) }
             let localKey = SyncKeychain.read(SyncKeychain.accountKeyAccount)
             switch (envelope, localKey) {
             case (.some, .some):
@@ -254,6 +280,10 @@ final class SyncManager {
             case (.some, .none):
                 // Set up already, in MeetMouse or Rhino on another Mac.
                 stage = .enterRecoveryKey
+            case (.none, _) where UserDefaults.standard.bool(forKey: Self.resetElsewhereKey):
+                // Reset on another device that hasn't put its new envelope
+                // yet (or never will). Making one here would race it.
+                stage = .resetElsewhere
             case (.none, _):
                 // First device on this account, or after Start over.
                 let accountKey = SyncCrypto.randomBytes(count: 32)
@@ -272,9 +302,7 @@ final class SyncManager {
                 stage = .saveRecoveryKey(shown)
             }
         } catch SyncService.Failure.signedOut {
-            SyncKeychain.delete(SyncKeychain.sessionAccount)
-            stage = .off
-            show("Your sign-in expired. Type your email to sign in again.", error: true)
+            signedOut()
         } catch {
             show(Self.describe(error), error: true)
         }
@@ -380,23 +408,36 @@ final class SyncManager {
         } catch {
             return true   // offline or a hiccup: the uploads will just retry
         }
-        if let envelope,
-           UserDefaults.standard.string(forKey: Self.keyFingerprintKey) == SyncCrypto.envelopeFingerprint(envelope) {
-            return true
-        }
+        let check = SyncKeyCheck.decide(
+            envelopeFingerprint: envelope.map(SyncCrypto.envelopeFingerprint),
+            localFingerprint: UserDefaults.standard.string(forKey: Self.keyFingerprintKey))
+        if check == .current { return true }
+        // Replaced or missing: the key here opens nothing new. Stop, and never
+        // make an envelope from here without the person asking (a missing one
+        // is usually another device's Start over halfway through).
         dropAccountKey()
         UserDefaults.standard.set(false, forKey: Self.enabledKey)
-        stage = .off
-        show("Sync was reset from another device. Enter the new recovery key to keep syncing.", error: true)
-        Task { @MainActor in await self.continueSetup() }
+        UserDefaults.standard.set(true, forKey: Self.resetElsewhereKey)
+        if check == .replaced {
+            stage = .enterRecoveryKey
+            show("Sync was reset on another device. Enter the new recovery key to keep syncing.", error: true)
+        } else {
+            stage = .resetElsewhere
+            show("Sync was reset on another device. Enter the new recovery key once it's set up there, or set up again from this Mac.", error: true)
+        }
         return false
     }
 
+    /// The session is gone (expired, or signed out elsewhere): back to the
+    /// email step. The account key stays in Keychain for a quick return.
     private func signedOut() {
+        stopPolling()
+        loop?.cancel()
+        loop = nil
         stage = .off
         UserDefaults.standard.set(false, forKey: Self.enabledKey)
         SyncKeychain.delete(SyncKeychain.sessionAccount)
-        show("Sync signed out. Type your email to sign in again.", error: true)
+        show("Your sign-in expired. Type your email to sign in again.", error: true)
     }
 
     private func historyChanged() {
@@ -450,6 +491,7 @@ final class SyncManager {
                     let prepared = try await Task.detached {
                         try Self.seal(payload, accountKey: accountKey, itemID: itemID)
                     }.value
+                    ledger.beginUpload(job.name)
                     let result = try await service.putItem(prepared.blob, itemID: itemID, token: token)
                     ledger.completeUpload(job.name, itemID: itemID, hash: prepared.hash, version: result.version)
                 case .delete:
@@ -462,13 +504,15 @@ final class SyncManager {
                 }
                 lastSynced = Date()
             } catch SyncService.Failure.needsSubscription {
+                ledger.uploading = nil
                 paused = true
             } catch SyncService.Failure.signedOut {
+                ledger.uploading = nil
                 signedOut()
             } catch SyncError.tooLarge {
                 ledger.drop(job.name)
             } catch {
-                ledger.fail(job.name, now: Date())
+                ledger.fail(job.name, operation: job.operation, now: Date())
             }
             saveLedger()
             refreshIndicators()
@@ -482,7 +526,14 @@ final class SyncManager {
     /// one starts again at that item.
     private func pull() async {
         guard let token, let accountKey else { return }
-        defer { saveLedger() }
+        var wroteRows = false
+        defer {
+            saveLedger()
+            // Restored rows count toward this Mac's Retention setting. Retention
+            // removals never post userDidDeleteRecordings, so they stay on the
+            // server; the next scan files them under knownRemote.
+            if wroteRows { Task { await RecordingStore.shared.enforceRetentionPolicy() } }
+        }
         do {
             while stage == .on {
                 let page = try await service.changes(since: ledger.cursor, token: token)
@@ -492,7 +543,7 @@ final class SyncManager {
                         do {
                             // nil: deleted since the list was made.
                             if let blob = try await service.getItem(itemID: change.id, token: token) {
-                                try await restore(blob, change: change, accountKey: accountKey)
+                                if try await restore(blob, change: change, accountKey: accountKey) { wroteRows = true }
                             }
                         } catch is SyncError {
                             // Can never open (damaged, or not sealed with this
@@ -514,24 +565,29 @@ final class SyncManager {
         }
     }
 
-    private func restore(_ blob: Data, change: SyncService.Change, accountKey: Data) async throws {
+    /// Returns whether a row was written.
+    private func restore(_ blob: Data, change: SyncService.Change, accountKey: Data) async throws -> Bool {
         let payload = try await Task.detached {
             try RhinoDictationPayload.decode(
                 SyncCrypto.open(blob, accountKey: accountKey, app: Self.app, itemID: change.id))
         }.value
-        guard let uuid = payload.uuid else { return }
+        guard let uuid = payload.uuid else { return false }
         let exists = try await RecordingStore.shared.recordingExists(id: uuid)
-        switch SyncRestore.decide(payload, existingIDs: exists ? [uuid.uuidString] : []) {
-        case .unsafe:
-            return
+        var wrote = false
+        switch SyncRestore.decide(payload, existingIDs: exists ? [uuid.uuidString] : [],
+                                  saveHistory: AppPreferences.shared.saveTranscriptionHistory) {
+        case .unsafe, .historyOff:
+            // historyOff: this Mac keeps no history, so nothing is written;
+            // the cursor moves past it like any handled item.
+            return false
         case .alreadyHere:
             break
         case .write:
-            try await RecordingStore.shared.insertRestoredDictation(Recording(
+            wrote = try await RecordingStore.shared.insertRestoredDictation(Recording(
                 id: uuid,
                 timestamp: payload.startedAt,
                 // No audio comes down; nothing is ever written at this name.
-                fileName: "synced-\(uuid.uuidString).wav",
+                fileName: "\(Recording.syncRestoredPrefix)\(uuid.uuidString).wav",
                 transcription: payload.text,
                 duration: payload.durationSec,
                 status: .completed,
@@ -543,6 +599,7 @@ final class SyncManager {
         // The hash is the remote one, so a local copy that differs uploads.
         ledger.recordRestored(name: uuid.uuidString, itemID: change.id,
                               hash: try payload.contentHash(), version: change.version)
+        return wrote
     }
 
     private func refreshIndicators() {
@@ -600,7 +657,15 @@ final class SyncManager {
         message = nil
         Task { @MainActor in
             defer { busy = false }
-            do { try await work() } catch { show(Self.describe(error), error: true) }
+            do {
+                try await work()
+            } catch SyncService.Failure.signedOut where self.token != nil {
+                // A saved session the server no longer accepts. (No session yet
+                // means a wrong or expired code, which describe() covers.)
+                self.signedOut()
+            } catch {
+                show(Self.describe(error), error: true)
+            }
         }
     }
 

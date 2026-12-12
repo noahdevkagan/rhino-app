@@ -77,6 +77,14 @@ struct Recording: Identifiable, Codable, FetchableRecord, PersistableRecord, Equ
         Self.recordingsDirectory.appendingPathComponent(fileName)
     }
     
+    /// Restored by Sync from another Mac: text only, no audio file was ever
+    /// written at `url` (decisions.md 2026-12-11). Play and regenerate are hidden.
+    var isSyncRestored: Bool {
+        fileName.hasPrefix(Self.syncRestoredPrefix)
+    }
+
+    static let syncRestoredPrefix = "synced-"
+
     var isPending: Bool {
         status == .pending || status == .converting || status == .transcribing
     }
@@ -262,7 +270,8 @@ class RecordingStore: ObservableObject {
     }
 
     /// Fingerprint of the completed history: count, newest timestamp and a content hash of
-    /// every row's id, text, time, app and duration. The stats cache recomputes only when
+    /// every row's id, text, time, app, duration and model
+    /// (model is in Sync's payload, so a regenerate that keeps the text still re-uploads). The stats cache recomputes only when
     /// it changes (progress updates post recordingsDidUpdate many times per dictation),
     /// and the hash catches edits that keep the text the same length.
     nonisolated func completedHistorySignature() async throws -> String {
@@ -273,7 +282,7 @@ class RecordingStore: ObservableObject {
     nonisolated static func historySignature(_ db: Database) throws -> String {
         let row = try Row.fetchOne(db, sql: """
             SELECT COUNT(*), MAX(timestamp),
-                   SUM(\(rowHashFunctionName)(id, transcription, timestamp, sourceAppName, duration))
+                   SUM(\(rowHashFunctionName)(id, transcription, timestamp, sourceAppName, duration, modelUsed))
             FROM recordings WHERE status = ?
             """, arguments: [RecordingStatus.completed.rawValue])
         // Raw values: no decoding, so the stored date format doesn't matter.
@@ -286,7 +295,7 @@ class RecordingStore: ObservableObject {
     /// 32-bit FNV-1a of a row's fields. 32 bits so SUM over the table can't overflow
     /// SQLite's 64-bit integers; the sum makes the result independent of row order.
     nonisolated static var rowHashFunction: DatabaseFunction {
-        DatabaseFunction(rowHashFunctionName, argumentCount: 5, pure: true) { values in
+        DatabaseFunction(rowHashFunctionName, argumentCount: 6, pure: true) { values in
             Int64(rowHash(values.map(\.description)))
         }
     }
@@ -611,15 +620,20 @@ class RecordingStore: ObservableObject {
         }
     }
 
-    /// Posted when the user deletes dictations (one row, or Clear all), with the ids as
-    /// uuidStrings in userInfo["ids"]. Sync queues these for deletion from the server even
+    /// Posted when the user deletes dictations (one row via deleteRecording(_:userInitiated: true),
+    /// or Clear all), with the ids as uuidStrings in userInfo["ids"]. Sync queues these for deletion from the server even
     /// while it is off. Retention cleanup deliberately does not post it (decisions.md
     /// 2026-12-11: a per-Mac retention limit must not delete the account's history).
     static let userDidDeleteRecordingsNotification = Notification.Name("RecordingStore.userDidDeleteRecordings")
 
-    func deleteRecording(_ recording: Recording) {
-        NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
-                                        userInfo: ["ids": [recording.id.uuidString]])
+    /// `userInitiated`: the person deleted this row, so Sync deletes it from the
+    /// server too. Automatic cleanup (a queued job whose audio vanished) passes
+    /// false and only removes it here.
+    func deleteRecording(_ recording: Recording, userInitiated: Bool = false) {
+        if userInitiated {
+            NotificationCenter.default.post(name: Self.userDidDeleteRecordingsNotification, object: nil,
+                                            userInfo: ["ids": [recording.id.uuidString]])
+        }
         if recording.isPending {
             TranscriptionQueue.shared.cancelRecording(recording.id)
         }

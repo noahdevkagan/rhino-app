@@ -167,6 +167,15 @@ class TranscriptionQueue: ObservableObject {
         }.value
         
         guard let sourceURL = sourceURL else {
+            // No audio (a row restored by Sync, or audio removed). A row that
+            // already has text keeps it: overwriting it with the error would
+            // lose the dictation, and Sync would then stop tracking it.
+            if !recording.transcription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               recording.status == .completed {
+                modelOverrides[recording.id] = nil
+                Diag.log.info("Regenerate skipped: no audio for \(recording.id.uuidString, privacy: .public)")
+                return
+            }
             await recordingStore.updateRecordingProgressOnlySync(
                 recording.id,
                 transcription: "Cannot regenerate: audio file not found",

@@ -11,6 +11,7 @@ struct SyncSettingsView: View {
     @State private var savedKey = false
     @State private var confirmingStartOver = false
     @State private var confirmingOff = false
+    @State private var confirmingSetUpAgain = false
 
     var body: some View {
         SPane(title: "Sync", subtitle: sync.isOn ? "On" : "Off") {
@@ -20,6 +21,7 @@ struct SyncSettingsView: View {
             case .subscribe: subscribeSection
             case .enterRecoveryKey: recoverySection
             case .saveRecoveryKey(let key): saveKeySection(key)
+            case .resetElsewhere: resetSection
             case .on: onSection
             }
             privacySection
@@ -103,6 +105,30 @@ struct SyncSettingsView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Without the recovery key nobody, including us, can read what's synced. Starting over deletes it from Sync (MeetMouse meetings too) and uploads this Mac's dictations fresh. Nothing saved on your Macs is touched.")
+            }
+            statusLine
+        }
+    }
+
+    private var resetSection: some View {
+        SSection(title: "Sync was reset on another device") {
+            Text("Someone chose Start over in MeetMouse or Rhino on another device, so this Mac stopped syncing. Once it's set up there, enter the new recovery key here. Or set up again from this Mac, which replaces that setup and gives you a new recovery key.")
+                .scaledFont(size: 11.5).foregroundColor(STheme.hint)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Set up again from this Mac…") { confirmingSetUpAgain = true }
+                    .buttonStyle(.link)
+                Spacer()
+                Button("Enter the new recovery key") { sync.checkAfterReset() }
+                    .buttonStyle(.borderedProminent).tint(STheme.accent)
+                    .disabled(sync.busy)
+            }
+            .confirmationDialog("Set up Sync again from this Mac?", isPresented: $confirmingSetUpAgain,
+                                titleVisibility: .visible) {
+                Button("Set up again") { sync.setUpAgainAfterReset() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("If the other device is still setting up, wait for it and enter its recovery key instead. Two setups at once leave one device with a key that opens nothing.")
             }
             statusLine
         }

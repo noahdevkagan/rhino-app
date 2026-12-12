@@ -15,14 +15,17 @@ retry queue with persisted backoff, explicit deletes propagate (queued even whil
 Code: `OpenSuperWhisper/Sync/` (SyncCore = MeetMouse crypto verbatim + ledger/cursor/restore; SyncService; SyncManager;
 SyncSettingsView). Why: decisions.md 2026-12-11. Gates: build, tests/sync (MeetMouse vectors byte for byte), hygiene
 (SyncService allowlisted; Sync checked meetmouse.com-only, not on by default, no audio).
-Untested: the UI was never clicked; no run against a local Worker (`RHINO_SYNC_API_BASE_URL=http://127.0.0.1:8787`).
-Restored rows have no audio file (`synced-<uuid>.wav` never written): check play/retranscribe/reveal hide or no-op on them.
+Review fixes in (decisions.md 2026-12-11 "Sync review fixes"): delete during in-flight upload, envelope 404 waits
+(`.resetElsewhere`, "Set up again" is the only way to make an envelope), user-initiated deletes only, restore respects
+history-off + retention, expired session in setup → sign-in step, play/regenerate hidden on restored rows, modelUsed in
+the signature, stronger hygiene default-on check. Homepage copy qualified (title, hero, FAQ, about, "no account needed").
+Untested: the UI was never clicked (including the new reset section); no run against a local Worker
+(`RHINO_SYNC_API_BASE_URL=http://127.0.0.1:8787`). MeetMouse sync-web has the same envelope-404 race (not fixed there).
 Still to do:
 - Hand test against a local Worker from the meetmouse sync-web stack: sign in, trial, set key, upload, delete, restore on a clean profile.
 - Worker: no change made. MAX_LIVE_ITEMS (50,000) counts across apps; a per-app cap is a small follow-up PR (`sync-rhino-worker` on sync-web).
 - Web app: no Dictations tab yet (items with app "rhino" are ignored by the web view); follow-up.
-- Website copy: only the homepage "Private by design" card says "unless you turn on Sync". Still absolute: page.tsx:21 title
-  and :182, layout.tsx:46/:61, download/page.tsx:26, best/page.tsx:90, vs/wispr-flow:48, best/offline:39/43, lawyers:40/151,
+- Website copy: homepage qualified (title, hero, FAQ, about); still absolute: page.tsx h1 "nothing leaves your Mac" and :321, layout.tsx:46/:61, download/page.tsx:26, best/page.tsx:90, vs/wispr-flow:48, best/offline:39/43, lawyers:40/151,
   doctors:50/124, competitors.ts:35, superwhisper:20/91. `npm test` in website not run (node_modules not installed in this worktree).
 - Open: pairing from MeetMouse (its pairing seals the items key, not the account key) — v1 is recovery key only.
 

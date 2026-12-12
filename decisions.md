@@ -2740,3 +2740,24 @@ tombstones are not applied (same as MeetMouse).
 key, not the account key, so it can't unlock a second app (item ids need the account key). The
 Worker's returnUrl allowlist doesn't include `rhinovoice://`, so Rhino skips the magic link and asks
 for the 6-digit code.
+
+## 2026-12-11 — Sync review fixes (PR #148)
+
+- **A delete during an in-flight first upload is kept.** The ledger marks the upload on the wire
+  (`uploading`, not saved); a delete then stays queued and runs after the upload lands. Without it
+  the row went to knownRemote and stayed on the server forever. (MeetMouse self-heals: its scan
+  queues deletes for tracked files gone from disk. Rhino's scan can't tell a delete from retention.)
+- **No envelope = wait, never create.** A missing envelope mid-sync is usually another device's
+  Start over between its delete and its put. Rhino stops (stage `.resetElsewhere`, persisted flag
+  `syncResetElsewhere`) and only makes a new envelope on "Set up again from this Mac". A changed
+  envelope goes straight to the recovery key step. MeetMouse has the same race (not fixed there).
+- **Only user deletes reach the server.** `deleteRecording(_:userInitiated:)` defaults to false;
+  the History row delete passes true. cleanupMissingFiles (a requeued completed row whose audio
+  vanished) only removes it locally.
+- **Restore respects this Mac's history settings.** With "Save transcription history" off nothing
+  is written (the cursor still moves past it). After a pull that wrote rows, the Retention policy
+  runs; its removals never post the user-delete notification, so they stay on the server.
+- **Restored rows have no audio.** Play and Regenerate are hidden for `synced-` rows, and
+  Regenerate on any completed row whose audio is gone keeps its text instead of overwriting it
+  with "Cannot regenerate".
+- `completedHistorySignature` includes `modelUsed` (it's in the payload).

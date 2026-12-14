@@ -415,15 +415,18 @@ final class AppPreferences {
     /// `text` in British spelling when Brit mode is on and the transcription language is
     /// English (or auto-detect). The user's dictionary spellings are kept as they are.
     func applyBritishSpelling(_ text: String) -> String {
-        guard britModeEnabled, whisperLanguage == "en" || whisperLanguage == "auto" else {
-            return text
-        }
-        let keep: Set<String> = customDictionaryEnabled
+        guard let keep = britishSpellingExceptions else { return text }
+        return BritishSpelling.apply(text, keep: keep)
+    }
+
+    /// Snapshot for background formatting. nil disables the spelling pass.
+    var britishSpellingExceptions: Set<String>? {
+        guard britModeEnabled, whisperLanguage == "en" || whisperLanguage == "auto" else { return nil }
+        return customDictionaryEnabled
             ? Set(customDictionaryEntries.flatMap {
                 $0.replacement.split(whereSeparator: { !$0.isLetter }).map(String.init)
             })
             : []
-        return BritishSpelling.apply(text, keep: keep)
     }
 
     /// AI cleanup (a local LLM pass). On by default, but it does nothing until its ~1 GB

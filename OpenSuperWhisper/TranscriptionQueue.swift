@@ -53,7 +53,6 @@ class TranscriptionQueue: ObservableObject {
         cancelledRecordingIds.insert(recordingId)
 
         if currentRecordingId == recordingId {
-            transcriptionService.cancelTranscription()
             currentTranscriptionTask?.cancel()
         }
     }
@@ -326,6 +325,7 @@ class TranscriptionQueue: ObservableObject {
                     }
                 }.value
 
+                try Task.checkCancellation()
                 // The model that actually produced the text — the local fallback, not the
                 // configured/override model, when a remote rerun fell back to local.
                 let (modelUsed, wasFallback) = await MainActor.run {

@@ -10,6 +10,43 @@ final class CleanupFidelityGuardTests: XCTestCase {
         CleanupFidelityGuard.preservesSpokenWords(input: input, output: output)
     }
 
+    func testProtectValuesAndNegationAtEveryLength() {
+        let changes = [
+            ("Hi Joe send $15.05 not $50.15 thanks.", "Hi Joe, send $15.05, thanks."),
+            ("Send $15 not $50", "Send $50 not $15"),
+            ("Send $15 not $50", "Do not send $15, $50"),
+            ("Hey Sam never send it", "Hey Sam send it"),
+            ("Do not approve", "Do approve"),
+            ("Don't ship", "Ship"),
+            ("Call me", "Don't call me"),
+            ("Pay 15%", "Pay 15"),
+            ("We raised 3 million", "We raised 3 billion"),
+            ("Hi Jo bring five and six", "Hi Jo bring five and seven"),
+            ("Pay £30", "Pay $30"),
+            ("Total is -5", "Total is 5"),
+            ("Hi Jo send five not fifteen", "Hi Jo send five not sixteen"),
+            ("Code 0071", "Code 71"),
+            ("Call at 10:30 am", "Call at 10:30 pm"),
+            ("Send $10 and $20", "1. Send $10\n2. Send $30")
+        ]
+        for (input, output) in changes {
+            for prefix in ["", String(repeating: "This is an important update. ", count: 10)] {
+                XCTAssertFalse(preserved(prefix + input, prefix + output), input)
+            }
+        }
+    }
+
+    func testAllowEquivalentAmountsAndStructuralListMarkers() {
+        XCTAssertFalse(preserved("The amount is $50.", "$50."))
+        XCTAssertTrue(preserved("fifty dollars", "$50."))
+        XCTAssertTrue(preserved("Pay fifteen dollars not fifty dollars", "Pay $15, not $50."))
+        XCTAssertTrue(preserved("Pay 5,000 at 15 percent", "Pay 5000 at 15%."))
+        XCTAssertTrue(preserved("Do not ship", "Don’t ship."))
+        XCTAssertTrue(preserved("Send $10 and $20", "1. Send $10\n2. Send $20"))
+        XCTAssertTrue(preserved("First apples second pears", "1. Apples\n2. Pears"))
+        XCTAssertTrue(preserved("Hey, send 0071", "Hey, send 0071."))
+    }
+
     func testDeletedSentenceIsRejected() {
         let input = "I want to write a post about the bakery on Fifth Street. I think what's "
             + "interesting is how the owner pays her staff and the fact that she opened a second "

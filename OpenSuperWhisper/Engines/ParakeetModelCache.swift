@@ -3,14 +3,9 @@ import FluidAudio
 
 /// Process-wide cache of one loaded Parakeet CoreML model set.
 ///
-/// FluidAudio 0.15.4 has no in-process cache: every `AsrModels.downloadAndLoad`
-/// builds fresh `MLModel` instances for the whole set (preprocessor, encoder,
-/// decoder, joint). The live-preview and vocabulary-boosting paths called it per
-/// dictation, and CoreML/ANE allocations return to the OS slowly — steady RSS
-/// growth that reads as a memory leak (the "randomly crashes / memory leak"
-/// user report). Managers stay per-use — they hold stream state — only the
-/// expensive model set is shared; `loadModels(models)` on a fresh manager is
-/// cheap reference wiring, and MLModel prediction is thread-safe.
+/// Only onboarding and Settings may fetch files. A missing, partial or broken
+/// model must fail locally even on launch, live preview and one-off reruns.
+/// Share the expensive Core ML models, not per-dictation decoder state.
 ///
 /// Loads are deduplicated: concurrent callers for the same version await one
 /// task. Failures are not cached. At most one version stays resident — asking
@@ -24,6 +19,16 @@ actor ParakeetModelCache {
 
     private var loads: [AsrModelVersion: Task<AsrModels, Error>] = [:]
 
+    /// Unlike downloadAndLoad and load, loadLocal cannot retry a failed Core ML
+    /// load by purging and downloading the cache. Validate before touching Core ML.
+    static func loadInstalled(version: AsrModelVersion, directory: URL) throws -> AsrModels {
+        guard AsrModels.modelsExist(at: directory, version: version) else {
+            throw AsrModelsError.loadingFailed(
+                "Parakeet is missing or incomplete. Download it in Settings → Models.")
+        }
+        return try AsrModels.loadLocal(from: directory, version: version)
+    }
+
     func models(for version: AsrModelVersion) async throws -> AsrModels {
         // Keep at most one version resident: switching v2↔v3 would otherwise pin both
         // full CoreML sets (~460MB each) for the life of the process, since the engine
@@ -32,7 +37,9 @@ actor ParakeetModelCache {
         if let inFlight = loads[version] {
             return try await inFlight.value
         }
-        let load = Task { try await AsrModels.downloadAndLoad(version: version) }
+        let load = Task.detached(priority: .userInitiated) {
+            try Self.loadInstalled(version: version, directory: AsrModels.defaultCacheDirectory(for: version))
+        }
         loads[version] = load
         do {
             return try await load.value

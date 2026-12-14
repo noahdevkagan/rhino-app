@@ -198,7 +198,7 @@ class IndicatorViewModel: ObservableObject {
             liveStreamingActive = true
             Task { @MainActor in
                 do {
-                    try await StreamingTranscriptionController.shared.start(boostTerms: [])
+                    try await StreamingTranscriptionController.shared.start()
                 } catch {
                     print("Live streaming start failed: \(error)")
                     self.liveStreamingActive = false

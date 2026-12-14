@@ -66,7 +66,6 @@ enum LLMPostProcessor {
         let prefs = AppPreferences.shared
         let general = prefs.aiPostProcessingEnabled
         let smartFormatting = prefs.smartFormattingEnabled
-        let spokenEdits = prefs.spokenEditsEnabled
 
         guard general else { return text }
         // Spoken punctuation ("rad. Period." / "New paragraph:") is part of smart formatting
@@ -591,6 +590,18 @@ enum LLMPostProcessor {
                 let window = [previous].compactMap { $0 } + cueWords + Array(editWords(rest).prefix(1))
                 if joinedOutput.contains(" " + window.joined(separator: " ") + " ") { continue }
                 return false
+            }
+
+            // A numeric correction can change the value without deleting the
+            // sentence around it ("The amount is $15, actually make that $50").
+            // Explicit resets such as "scratch all of that" can drop the whole lead-in.
+            if cueWords.first == "actually" || cueWords == ["i", "mean"] || cueWords == ["no", "wait"] {
+                let lead = editWords(before)
+                if lead.last?.allSatisfy(\.isNumber) == true,
+                   lead.contains(where: { $0.contains(where: \.isLetter) }),
+                   !written.contains(where: { $0.contains(where: \.isLetter) }) {
+                    return false
+                }
             }
 
             // The correction: its clause after the command, minus filler and anything said before.

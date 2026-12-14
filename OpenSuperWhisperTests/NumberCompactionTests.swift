@@ -6,6 +6,20 @@ import XCTest
 /// cases matter as much as conversion cases. Conversion cases come from the
 /// 2026-08-11 corpus run (item h02/h03 failures).
 final class NumberCompactionTests: XCTestCase {
+    func testLongTranscriptPreservesLocalContextAndUnicode() {
+        let line = "🦏 café — my two cents. Meet at 4 p.m. Then request seven items from seven@example.com.\n"
+        let expected = "🦏 café — my two cents. Meet at 4pm. Then request 7 items from seven@example.com.\n"
+        XCTAssertEqual(NumberCompaction.apply(String(repeating: line, count: 400)),
+                       String(repeating: expected, count: 400))
+    }
+
+    func testBackgroundFormattingPreservesTimestampsAndBritishExceptions() async {
+        let formatted = await TranscriptionService.formatTranscript(
+            "[00:00] seven items in color\n[00:01] five emails to the center",
+            timestamps: true, style: .smart, britishExceptions: ["center"])
+        XCTAssertEqual(formatted, "[00:00] 7 items in colour\n[00:01] 5 emails to the center")
+    }
+
     func testCompoundAndMagnitude() {
         XCTAssertEqual(NumberCompaction.apply("went from forty-two thousand to fifty-eight thousand"),
                        "went from 42,000 to 58,000")

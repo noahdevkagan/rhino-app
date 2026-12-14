@@ -50,37 +50,14 @@ class TranscriptionService: ObservableObject {
     /// Stage breakdown of the most recent transcription (FluidAudio engine only for now).
     /// Same read-right-after-return contract as `lastUsedModel`.
     private(set) var lastStageTimings: TranscriptionStageTimings?
-    private var transcriptionTask: Task<String, Error>? = nil
-    private var isCancelled = false
-    
-    init() {
-        // Engines load lazily on first transcription (see ensureEngineLoaded), so
-        // merely selecting an engine in Settings — or launching the app — never
-        // triggers a model download. The download happens only when you actually
-        // transcribe with that engine.
-    }
+    private var activeRun: UUID?
 
-    func cancelTranscription() {
-        isCancelled = true
-        currentEngine?.cancelTranscription()
-        transcriptionTask?.cancel()
-        transcriptionTask = nil
-        
-        isTranscribing = false
-        currentSegment = ""
-        progress = 0.0
-        isCancelled = false
-    }
-    
-    /// Initialize the engine matching the current preference if it isn't already
-    /// active. Called lazily from transcribeAudio, so selecting an engine in
-    /// Settings only records the choice — the model isn't downloaded/loaded until
-    /// you actually transcribe with it. Heavy work runs off the main actor.
+    /// Runtime loads only use installed files. Only Nano needs a fallback check.
     private func ensureEngineLoaded() async {
-        let selectedEngine = Self.engineToLoad(
-            selected: AppPreferences.shared.selectedEngine,
-            cohereReady: CohereModelStore.isInstalled(),
-            parakeetInstalled: Self.parakeetInstalled())
+        let selected = AppPreferences.shared.selectedEngine
+        let selectedEngine = selected == "cohere" ? Self.engineToLoad(
+            selected: selected, cohereReady: CohereModelStore.isInstalled(),
+            parakeetInstalled: Self.parakeetInstalled()) : selected
         if currentEngine != nil, loadedEngineKind == selectedEngine { return }
 
         let generation = engineGeneration
@@ -102,7 +79,7 @@ class TranscriptionService: ObservableObject {
     /// The engine to load for the selected one. Cohere selected but not ready to load (a partial
     /// download, or file names a FluidAudio update changed, upstream #1243) falls back to
     /// Parakeet instead of failing every dictation, but only when a Parakeet model is already on
-    /// disk: loading Parakeet otherwise downloads it, and selecting never starts a download.
+    /// disk. A missing fallback would hide the more useful Nano load error.
     nonisolated static func engineToLoad(selected: String, cohereReady: Bool, parakeetInstalled: Bool) -> String {
         if selected == "cohere", !cohereReady, parakeetInstalled { return "fluidaudio" }
         return selected
@@ -125,11 +102,11 @@ class TranscriptionService: ObservableObject {
             let engine: TranscriptionEngine?
 
             if selectedEngine == "fluidaudio" {
-                engine = await FluidAudioEngine()
+                engine = FluidAudioEngine()
             } else if selectedEngine == "cohere" {
-                engine = await CohereEngine()
+                engine = CohereEngine()
             } else {
-                engine = await WhisperEngine()
+                engine = WhisperEngine()
             }
 
             do {
@@ -142,7 +119,7 @@ class TranscriptionService: ObservableObject {
                 guard selectedEngine == "cohere", Self.parakeetInstalled(),
                       !(error is CancellationError) else { return .failure(error) }
                 print("Cohere load failed (\(error)); falling back to Parakeet")
-                let fallback = await FluidAudioEngine()
+                let fallback = FluidAudioEngine()
                 do {
                     try await fallback.initialize()
                     return .success(fallback)
@@ -217,8 +194,7 @@ class TranscriptionService: ObservableObject {
 
     /// Load the selected engine now instead of on the first dictation, so the first
     /// hotkey press of the day is as fast as the tenth. Called at launch, only after
-    /// onboarding (a model was chosen and downloaded there — preloading never triggers
-    /// a surprise download for a configured install). No-op if already loaded.
+    /// onboarding. A missing installation fails locally. No-op if already loaded.
     func preloadEngine() {
         guard AppPreferences.shared.hasCompletedOnboarding else { return }
         Task { await ensureEngineLoaded() }
@@ -227,7 +203,7 @@ class TranscriptionService: ObservableObject {
     /// Warms the engine while the user is still dictating: reloads it if the idle release
     /// dropped it, so at stop the model is ready or nearly so. Fire-and-forget, and joined by
     /// the transcription if it's still loading. Skipped when the selected model isn't installed:
-    /// a recording that may yet be cancelled must not start a download.
+    /// avoid attempting a load that would fail before the take is complete.
     func prewarmEngine() {
         scheduleIdleRelease()
         guard currentEngine == nil, AppPreferences.shared.hasCompletedOnboarding,
@@ -248,7 +224,7 @@ class TranscriptionService: ObservableObject {
 
     /// Invalidate the active engine so the next transcription re-initializes it
     /// (used when the engine selection or model changes). Intentionally does NOT
-    /// load or download anything — that's deferred to next use. Clears any stale
+    /// load anything until the next use. Clears any stale
     /// load error, since the invalidated engine gets a fresh attempt next time.
     func reloadEngine() {
         engineGeneration &+= 1
@@ -304,131 +280,88 @@ class TranscriptionService: ObservableObject {
         // object's per-run state (isTranscribing/progress/lastUsedModel). Two overlapping calls
         // would crash or corrupt output. (parallel-recording #2)
         await Self.engineGate.wait()
-        // Apply a per-call model INSIDE the gate — the clip was recorded under this model, but a
-        // later recording may since have switched the global one — so it can't leak to a concurrent
-        // caller, and restore it before releasing. No-op when nil or already active. (#model-snapshot)
-        let restoreModel = applyOneOffModel(modelOverride)
         defer {
-            restoreModel()
             scheduleIdleRelease()
             Task { await Self.engineGate.signal() }
         }
+        // Cancelling a waiter must never stop the current holder or load its own model.
+        try Task.checkCancellation()
+        let restoreModel = applyOneOffModel(modelOverride)
+        defer { restoreModel() }
 
-        await MainActor.run {
-            self.progress = 0.0
-            self.conversionProgress = 0.0
-            self.isConverting = true
-            self.isTranscribing = true
-            self.transcribedText = ""
-            self.currentSegment = ""
-            self.isCancelled = false
-        }
-        
+        progress = 0
+        conversionProgress = 0
+        isConverting = true
+        isTranscribing = true
+        transcribedText = ""
+        currentSegment = ""
+        lastStageTimings = nil
         defer {
-            Task { @MainActor in
-                self.isTranscribing = false
-                self.isConverting = false
-                self.currentSegment = ""
-                if !self.isCancelled {
-                    self.progress = 1.0
-                }
-                self.transcriptionTask = nil
-            }
+            isTranscribing = false
+            isConverting = false
+            currentSegment = ""
+            if !Task.isCancelled { progress = 1 }
         }
-        
-        return try await transcribe(url: url, settings: settings)
-    }
 
-    /// Load the appropriate engine and transcribe. All engines are on-device.
-    private func transcribe(url: URL, settings: Settings) async throws -> String {
-        // Lazily initialize the selected engine on first use (downloads a local
-        // model only now, never on mere engine selection in Settings).
         await ensureEngineLoaded()
-        guard let engine = currentEngine else {
-            throw TranscriptionError.contextInitializationFailed
-        }
+        try Task.checkCancellation()
+        guard let engine = currentEngine else { throw TranscriptionError.contextInitializationFailed }
         lastUsedModel = ModelCatalog.activeOption()
         lastUsedFallback = false
 
-        // Deterministic formatting AFTER the engine, BEFORE any LLM cleanup:
-        // English decimals, quantities, percentages and times follow the number
-        // preference without depending on a small model's compliance.
         let raw = try await runOnEngine(engine, url: url, settings: settings)
-        // Brit mode spelling here too, so imports and reruns get it without cleanup.
         let prefs = AppPreferences.shared
-        let style = prefs.numberFormattingStyle
-        if settings.showTimestamps {
-            return TimestampedTranscript.mapText(raw) {
-                prefs.applyBritishSpelling(NumberCompaction.apply($0, style: style))
-            }
-        }
-        return prefs.applyBritishSpelling(NumberCompaction.apply(raw, style: style))
+        let formatted = await Self.formatTranscript(raw, timestamps: settings.showTimestamps,
+                                                    style: prefs.numberFormattingStyle,
+                                                    britishExceptions: prefs.britishSpellingExceptions)
+        try Task.checkCancellation()
+        return formatted
     }
 
-    /// Run one transcription on a specific engine: wire its progress callback, run it
-    /// off the main actor, and honor cancellation. Any engine error propagates so the
-    /// caller (`transcribe`) can decide whether to fall back.
+    /// Run on the cooperative executor, including for large untimestamped imports.
+    /// Capture the formatting preferences once, before leaving the main actor.
+    nonisolated static func formatTranscript(_ raw: String, timestamps: Bool, style: NumberFormattingStyle,
+                                             britishExceptions: Set<String>?) async -> String {
+        func format(_ text: String) -> String {
+            let compacted = NumberCompaction.apply(text, style: style)
+            guard let britishExceptions else { return compacted }
+            return BritishSpelling.apply(compacted, keep: britishExceptions)
+        }
+        return timestamps ? TimestampedTranscript.mapText(raw, transform: format) : format(raw)
+    }
+
+    /// Only the task holding the permit can install an engine cancellation handler.
+    /// Async engines inherit its cancellation. Whisper additionally needs to interrupt
+    /// a blocking C call using its thread-safe abort flag.
     private func runOnEngine(_ engine: TranscriptionEngine, url: URL, settings: Settings) async throws -> String {
-        if let whisperEngine = engine as? WhisperEngine {
-            whisperEngine.onProgressUpdate = { [weak self] newProgress in
-                Task { @MainActor in
-                    guard let self = self, !self.isCancelled else { return }
-                    self.progress = newProgress
-                }
-            }
-        } else if let fluidEngine = engine as? FluidAudioEngine {
-            fluidEngine.onProgressUpdate = { [weak self] newProgress in
-                Task { @MainActor in
-                    guard let self = self, !self.isCancelled else { return }
-                    self.progress = newProgress
-                }
+        let run = UUID()
+        activeRun = run
+        defer { activeRun = nil }
+        let onProgress: (Float) -> Void = { [weak self] value in
+            Task { @MainActor in
+                guard let self, self.activeRun == run else { return }
+                self.progress = value
             }
         }
+        (engine as? WhisperEngine)?.onProgressUpdate = onProgress
+        (engine as? FluidAudioEngine)?.onProgressUpdate = onProgress
+        (engine as? CohereEngine)?.onProgressUpdate = onProgress
 
-        let task = Task.detached(priority: .userInitiated) { [weak self] in
+        let result = try await withTaskCancellationHandler {
             try Task.checkCancellation()
-
-            let cancelled = await MainActor.run {
-                guard let self = self else { return true }
-                return self.isCancelled
+            return try await engine.transcribeAudio(url: url, settings: settings)
+        } onCancel: { [weak self] in
+            Task { @MainActor in
+                guard self?.activeRun == run, let whisper = engine as? WhisperEngine else { return }
+                whisper.cancelTranscription()
             }
-            guard !cancelled else { throw CancellationError() }
-
-            let result = try await engine.transcribeAudio(url: url, settings: settings)
-
-            try Task.checkCancellation()
-
-            let finalCancelled = await MainActor.run {
-                guard let self = self else { return true }
-                return self.isCancelled
-            }
-
-            await MainActor.run {
-                guard let self = self, !self.isCancelled else { return }
-                self.transcribedText = result
-                self.progress = 1.0
-            }
-
-            guard !finalCancelled else { throw CancellationError() }
-
-            return result
         }
-
-        await MainActor.run {
-            self.transcriptionTask = task
-        }
-
-        do {
-            let result = try await task.value
-            lastStageTimings = (engine as? FluidAudioEngine)?.lastStageTimings
-                ?? (engine as? CohereEngine)?.lastStageTimings
-            return result
-        } catch is CancellationError {
-            await MainActor.run {
-                self.isCancelled = true
-            }
-            throw TranscriptionError.processingFailed
-        }
+        try Task.checkCancellation()
+        transcribedText = result
+        progress = 1
+        lastStageTimings = (engine as? FluidAudioEngine)?.lastStageTimings
+            ?? (engine as? CohereEngine)?.lastStageTimings
+        return result
     }
 
 }

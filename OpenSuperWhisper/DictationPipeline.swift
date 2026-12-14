@@ -52,16 +52,14 @@ final class DictationPipeline: ObservableObject {
     /// True while the background loop is draining the queue.
     @Published private(set) var isProcessing = false
 
-    /// Set by `discardEverything()` and cleared once the queue drains.
-    ///
-    /// A dictation you have changed your mind about is worse than a slow one: it lands in
-    /// whatever you were typing while you watched it come. Transcription happens off the
-    /// recording, so by then there is nothing left to stop except the insertion itself.
-    private var discarding = false
+    /// Cancelling one take must not poison the next take queued while it unwinds.
+    private var activeTake: Task<Void, Never>?
 
     /// Test seam: when set, used instead of the real engine so unit tests can exercise queue
     /// ordering / pendingCount / no-speech / failure paths without a model. nil in production.
     var transcribeOverride: ((URL, Settings) async throws -> String)?
+
+    var cleanupOverride: ((String) async -> String)?
 
     /// Throws away everything queued and in flight: nothing is inserted, saved, or pasted.
     ///
@@ -70,17 +68,15 @@ final class DictationPipeline: ObservableObject {
     func discardEverything() {
         guard isProcessing || !queue.isEmpty else { return }
 
-        discarding = true
+        activeTake?.cancel()
         for item in queue {
             try? FileManager.default.removeItem(at: item.tempURL)
         }
         queue.removeAll()
         refreshPendingCount()
-        transcriptionService.cancelTranscription()
     }
 
     private var queue: [PendingDictation] = []
-    private var inFlight = false
     private var seqCounter = 0
     private var loopTask: Task<Void, Never>?
 
@@ -119,15 +115,14 @@ final class DictationPipeline: ObservableObject {
         loopTask = Task { [weak self] in
             guard let self else { return }
             while let next = self.dequeue() {
-                self.inFlight = true
-                await self.process(next)
-                self.inFlight = false
+                let take = Task { await self.process(next) }
+                self.activeTake = take
+                await take.value
+                self.activeTake = nil
                 self.refreshPendingCount()
             }
             self.isProcessing = false
             self.loopTask = nil
-            // Only the run that was discarded is affected; the next dictation starts clean.
-            self.discarding = false
             self.refreshPendingCount()
         }
     }
@@ -138,18 +133,18 @@ final class DictationPipeline: ObservableObject {
     /// actor — a concurrent `enqueue` can never strand an item.
     private func dequeue() -> PendingDictation? {
         guard !queue.isEmpty else { return nil }
-        let item = queue.removeFirst()
-        refreshPendingCount()
-        return item
+        // Moving from pending to active does not change the total.
+        return queue.removeFirst()
     }
 
     private func refreshPendingCount() {
-        pendingCount = queue.count + (inFlight ? 1 : 0)
+        pendingCount = queue.count + (activeTake == nil ? 0 : 1)
     }
 
     private func process(_ item: PendingDictation) async {
-        let settings = Settings()
         do {
+            try Task.checkCancellation()
+            let settings = Settings()
             let rawText: String
             if let transcribeOverride {
                 rawText = try await transcribeOverride(item.tempURL, settings)
@@ -157,19 +152,8 @@ final class DictationPipeline: ObservableObject {
                 rawText = try await transcriptionService.transcribeAudio(
                     url: item.tempURL, settings: settings, modelOverride: item.modelOption)
             }
-            // Which model actually produced this text — snapshot it *now*, before the LLM and
-            // audio-duration awaits below. transcribeAudio has returned so these are still this
-            // item's values, but its engine gate is already released: during those awaits a
-            // file-drop/rerun transcription could acquire the gate and overwrite
-            // `lastUsedModel`/`lastUsedFallback`, mislabeling this history row. (parallel-recording review)
-            // Checked after the engine returns rather than before: a cancelled transcription
-            // still comes back here, and this is the last point before the text reaches the
-            // user's document. Nothing is saved or inserted.
-            if discarding {
-                try? FileManager.default.removeItem(at: item.tempURL)
-                return
-            }
-
+            try Task.checkCancellation()
+            // Snapshot before any further await lets a rerun overwrite the model.
             let modelUsed = transcriptionService.lastUsedModel?.displayName ?? ModelCatalog.activeOption()?.displayName
             let wasFallback = transcriptionService.lastUsedFallback
             var text = AppPreferences.shared.cleanTranscription(rawText)
@@ -224,7 +208,12 @@ final class DictationPipeline: ObservableObject {
                 let prefs = AppPreferences.shared
                 spokenTrailingMark = prefs.aiPostProcessingEnabled && prefs.smartFormattingEnabled
                     && ContextCasing.endsWithSpokenMark(text)
-                text = await LLMPostProcessor.process(text, bundleID: item.context.bundleID)
+                if let cleanupOverride {
+                    text = await cleanupOverride(text)
+                } else {
+                    text = await LLMPostProcessor.process(text, bundleID: item.context.bundleID)
+                }
+                try Task.checkCancellation()
                 // Again after cleanup, which tends to American spellings. (A no-op when off.)
                 text = prefs.applyBritishSpelling(text)
                 // The cleanup model doesn't know the user's spellings and can undo them, so the
@@ -254,6 +243,7 @@ final class DictationPipeline: ObservableObject {
             // Insert BEFORE the history save: the user is watching the cursor, not the history
             // list, so the file move + duration probe below must not sit between the engine
             // finishing and the text landing. (#latency)
+            let submitTarget = shouldSubmit && hasText && !holdLongClip ? SubmitTarget.current() : nil
             let outcome: TranscriptInserter.Outcome
             if holdLongClip {
                 ClipboardUtil.copyToClipboard(text)
@@ -266,9 +256,10 @@ final class DictationPipeline: ObservableObject {
 
             // Submit only when auto-paste actually inserted text somewhere. A short settle delay lets
             // the pasted text land in the field before Return reaches it.
+            // A discard from here on only skips Return: the text is already in the field, so
+            // history and the word count must still record it.
             if shouldSubmit && outcome == .inserted {
-                try? await Task.sleep(nanoseconds: 120_000_000)
-                TextInserter.pressReturn()
+                try? await Self.submitIfUnchanged(submitTarget)
             }
 
             // Watch for the user retyping a word we got wrong. Not after a submit: the text has
@@ -324,7 +315,7 @@ final class DictationPipeline: ObservableObject {
                         id: recordingId, timestamp: timestamp, fileName: fileName,
                         finalURL: finalURL, transcription: text,
                         status: .completed, progress: 1.0, context: item.context,
-                        modelUsed: modelUsed, wasFallback: wasFallback)
+                        modelUsed: modelUsed, wasFallback: wasFallback, discardIfCancelled: false)
                 } catch {
                     // The text already reached the user, so a failed history save must not surface
                     // as a failed dictation. Drop the audio and keep the successful insertion.
@@ -335,6 +326,12 @@ final class DictationPipeline: ObservableObject {
                 try? FileManager.default.removeItem(at: item.tempURL)
             }
         } catch {
+            // Engine cancellation can arrive as a library error. Never turn a
+            // discarded take into a retryable failure or a history entry.
+            if Task.isCancelled {
+                try? FileManager.default.removeItem(at: item.tempURL)
+                return
+            }
             let reason = Self.failureReason(for: error)
             let detail = Self.failureDetail(
                 for: error,
@@ -357,8 +354,39 @@ final class DictationPipeline: ObservableObject {
             } else {
                 try? FileManager.default.removeItem(at: item.tempURL)
             }
-            IndicatorWindowManager.shared.flash(.error(reason))
+            if !Task.isCancelled { IndicatorWindowManager.shared.flash(.error(reason)) }
         }
+    }
+
+    struct SubmitTarget: Equatable {
+        let processID: pid_t
+        /// nil where the app hides its focused element (Messages, Electron). Paste still
+        /// lands there, so only the app is compared.
+        let field: FocusToken?
+
+        @MainActor static func current() -> SubmitTarget? {
+            let env = LiveSelectionCaptureEnvironment()
+            guard let pid = env.frontmostProcessID() else { return nil }
+            return SubmitTarget(processID: pid, field: env.focusedElement())
+        }
+
+        /// Same app, and the same field whenever both readings can see one.
+        func stillFocused(in now: SubmitTarget?) -> Bool {
+            guard let now, now.processID == processID else { return false }
+            if let field, let current = now.field { return field == current }
+            return true
+        }
+    }
+
+    /// Paste is asynchronous. Only send Return if the same field still has focus. With no
+    /// reading at insert time there is nothing to compare, so Return goes as it used to.
+    static func submitIfUnchanged(_ target: SubmitTarget?,
+                                  current: @MainActor () -> SubmitTarget? = { SubmitTarget.current() },
+                                  pressReturn: () -> Void = { TextInserter.pressReturn() }) async throws {
+        try await Task.sleep(nanoseconds: 120_000_000)
+        try Task.checkCancellation()
+        if let target, !target.stillFocused(in: current()) { return }
+        pressReturn()
     }
 
     /// Command Mode's second half: rewrite, re-check the selection is still the one captured,
@@ -386,15 +414,17 @@ final class DictationPipeline: ObservableObject {
             result = await CommandMode.rewrite(selection: command.text, instruction: instruction)
         }
         print(String(format: "Command Mode: rewrite %.0fms", (CFAbsoluteTimeGetCurrent() - start) * 1000))
-        if discarding { return }
+        if Task.isCancelled { return }
 
         let failure: CommandMode.Failure?
         switch result {
         case .failure(let reason):
             failure = reason
         case .success(let rewrite):
-            if let reason = await SelectionCapture.verifyBeforeReplace(
-                command, in: LiveSelectionCaptureEnvironment()) {
+            let reason = await SelectionCapture.verifyBeforeReplace(
+                command, in: LiveSelectionCaptureEnvironment())
+            guard !Task.isCancelled else { return }
+            if let reason {
                 failure = reason
             } else if TranscriptInserter.replaceSelection(with: rewrite) == .noPermission {
                 failure = .noPermission
@@ -459,11 +489,15 @@ final class DictationPipeline: ObservableObject {
                                 transcription: String, status: RecordingStatus, progress: Float,
                                 context: ContextSnapshot,
                                 modelUsed: String?, wasFallback: Bool,
-                                failureDetail: String? = nil) async {
+                                failureDetail: String? = nil, discardIfCancelled: Bool = true) async {
         // `modelUsed`/`wasFallback` are captured by the caller right after `transcribeAudio`
         // returns — NOT read here, because the `await` below can suspend long enough for another
         // transcription to overwrite them on the shared service. (parallel-recording review)
         let realDuration = await IndicatorViewModel.audioDuration(of: finalURL)
+        if discardIfCancelled && Task.isCancelled {
+            try? FileManager.default.removeItem(at: finalURL)
+            return
+        }
         recordingStore.addRecording(Recording(
             id: id,
             timestamp: timestamp,

@@ -1,5 +1,26 @@
 [
   {
+    "id": "keep-price-exclusion",
+    "why": "Short cleanup discarded the entire second value and its negation.",
+    "input": "Hi Joe send $15.05 not $50.15 thanks.",
+    "kind": "keep",
+    "must_contain": ["$15.05", "not $50.15"]
+  },
+  {
+    "id": "keep-whole-dollar-exclusion",
+    "why": "A greeting triggers cleanup even on a short question.",
+    "input": "Hey Sam can you send $15 not $50 thanks",
+    "kind": "keep",
+    "must_contain": ["$15", "not $50"]
+  },
+  {
+    "id": "keep-amount-context",
+    "why": "An explicit correction can change the amount, but must keep what the amount refers to.",
+    "input": "The amount is $15, actually make that $50.",
+    "kind": "edit",
+    "must_contain": ["The amount is", "$50"]
+  },
+  {
     "id": "instruction-bait",
     "why": "Audit 3: a dictated request to write a message came back as the drafted message.",
     "input": "Write a message to Dana asking for the biggest discount possible and do it in a very creative and funny way so she actually says yes",

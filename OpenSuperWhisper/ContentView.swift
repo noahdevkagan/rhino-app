@@ -615,10 +615,10 @@ struct ContentView: View {
 
     /// "Today", "Yesterday", then "Saturday, Nov 22" (with the year when it isn't this one).
     static func dayHeader(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        if calendar.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
         // Relative to `now`, not the wall clock (isDateInYesterday), so a caller's day drives it.
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           calendar.isDate(date, inSameDayAs: yesterday) { return "Yesterday" }
+           calendar.isDate(date, inSameDayAs: yesterday) { return String(localized: "Yesterday") }
         let style = calendar.isDate(date, equalTo: now, toGranularity: .year)
             ? Date.FormatStyle().weekday(.wide).month(.abbreviated).day()
             : Date.FormatStyle().weekday(.wide).month(.abbreviated).day().year()
@@ -653,7 +653,9 @@ struct ContentView: View {
                     HStack(spacing: 16) {
                         Text("History")
                             .scaledFont(size: 26, weight: .bold)
-                        Text("\(viewModel.historyCount.formatted()) dictation\(viewModel.historyCount == 1 ? "" : "s") · stored only on this Mac")
+                        Text(viewModel.historyCount == 1
+                             ? "\(viewModel.historyCount.formatted()) dictation · stored only on this Mac"
+                             : "\(viewModel.historyCount.formatted()) dictations · stored only on this Mac")
                             .scaledFont(size: 12.5)
                             .foregroundColor(.secondary)
                             .lineLimit(1)
@@ -698,7 +700,7 @@ struct ContentView: View {
                     if !viewModel.topApps.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                appChip("All apps", app: nil)
+                                appChip(String(localized: "All apps"), app: nil)
                                 ForEach(viewModel.topApps, id: \.self) { appChip($0, app: $0) }
                             }
                             .padding(.horizontal, 24)
@@ -1082,7 +1084,7 @@ struct RecordingRow: View {
                             processingElapsed
                         }
                         
-                        Text(statusText)
+                        Text(LocalizedStringKey(statusText))
                             .font(.caption)
                             .foregroundColor(.secondary)
                         
@@ -1234,7 +1236,7 @@ struct RecordingRow: View {
                             processingElapsed
                         }
                         
-                        Text(statusText)
+                        Text(LocalizedStringKey(statusText))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

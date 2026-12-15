@@ -44,7 +44,7 @@ struct RhinoApp: App {
                 Button("About Rhino") {
                     NSApp.activate(ignoringOtherApps: true)
                     let credits = NSMutableAttributedString(
-                        string: "Thank you to Paul Stamatiou and Ross Di for all the feedback.",
+                        string: String(localized: "Thank you to Paul Stamatiou and Ross Di for all the feedback."),
                         attributes: [
                             .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
                             .foregroundColor: NSColor.secondaryLabelColor,
@@ -470,7 +470,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         // Surfaced at the very top while an update is waiting, mirroring the red
         // dot on the icon. Opens Sparkle's normal install prompt.
         if MainActor.assumeIsolated({ SparkleUpdater.shared.updateAvailable }) {
-            let updateReady = NSMenuItem(title: "Install Update…",
+            let updateReady = NSMenuItem(title: String(localized: "Install Update…"),
                                          action: #selector(checkForUpdates), keyEquivalent: "")
             updateReady.target = self
             updateReady.image = NSImage(systemSymbolName: "arrow.down.circle.fill",
@@ -479,13 +479,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             menu.addItem(NSMenuItem.separator())
         }
 
-        let openItem = NSMenuItem(title: "Open Window", action: #selector(openApp), keyEquivalent: "o")
+        let openItem = NSMenuItem(title: String(localized: "Open Window"), action: #selector(openApp), keyEquivalent: "o")
         openItem.target = self   // without a target macOS disables the item (it did nothing)
         menu.addItem(openItem)
 
         // Direct route to dictionary editing — adding a word mid-dictation otherwise
         // costs Open Window → sidebar → Dictionary.
-        let dictionaryItem = NSMenuItem(title: "Dictionary…", action: #selector(openDictionary), keyEquivalent: "d")
+        let dictionaryItem = NSMenuItem(title: String(localized: "Dictionary…"), action: #selector(openDictionary), keyEquivalent: "d")
         dictionaryItem.target = self
         menu.addItem(dictionaryItem)
 
@@ -497,7 +497,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             engine: AppPreferences.shared.selectedEngine,
             fluidAudioModelVersion: AppPreferences.shared.fluidAudioModelVersion)
         for languageCode in menuLanguages {
-            let languageName = LanguageUtil.languageNames[languageCode] ?? languageCode
+            let languageName = LanguageUtil.interfaceName(for: languageCode)
             let languageItem = NSMenuItem(title: languageName, action: #selector(selectLanguage(_:)), keyEquivalent: "")
             languageItem.target = self
             languageItem.representedObject = languageCode
@@ -590,7 +590,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
 
         // No "," keyEquivalent: it makes macOS treat this as the standard Settings
         // command and auto-adds a gear icon, which the other plain items don't have.
-        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: "")
+        let settingsItem = NSMenuItem(title: String(localized: "Settings…"), action: #selector(openSettings), keyEquivalent: "")
         settingsItem.target = self
         settingsItem.image = nil
         menu.addItem(settingsItem)
@@ -600,7 +600,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         updateItem.target = self
         menu.addItem(updateItem)
 
-        let feedbackItem = NSMenuItem(title: "Send Feedback…",
+        let feedbackItem = NSMenuItem(title: String(localized: "Send Feedback…"),
                                       action: #selector(openFeedback), keyEquivalent: "")
         feedbackItem.target = self
         menu.addItem(feedbackItem)
@@ -613,16 +613,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
                                            action: #selector(unlockRhino), keyEquivalent: "")
             unlimitedItem.target = self
             menu.addItem(unlimitedItem)
-            let shareItem = NSMenuItem(title: "Share Rhino with friends…",
+            let shareItem = NSMenuItem(title: String(localized: "Share Rhino with friends…"),
                                        action: #selector(shareRhino), keyEquivalent: "")
             shareItem.target = self
             menu.addItem(shareItem)
         } else {
-            let unlockItem = NSMenuItem(title: "Get Rhino Unlimited for free…",
+            let unlockItem = NSMenuItem(title: String(localized: "Get Rhino Unlimited for free…"),
                                         action: #selector(unlockRhino), keyEquivalent: "")
             unlockItem.target = self
             menu.addItem(unlockItem)
-            let codeItem = NSMenuItem(title: "Enter unlock code…",
+            let codeItem = NSMenuItem(title: String(localized: "Enter unlock code…"),
                                       action: #selector(enterUnlockCode), keyEquivalent: "")
             codeItem.target = self
             menu.addItem(codeItem)

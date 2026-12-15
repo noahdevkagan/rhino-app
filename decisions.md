@@ -2720,3 +2720,27 @@ Code review (2026-12-10): the delay tally counted things that are not a dictatio
   the main actor. Scan idioms and neighboring words once per pass and build the
   result forward in the original UTF-16 coordinates. Repeated full-text scans
   made long imports take seconds even after inference had finished.
+
+## 2026-12-15 — Long Whisper dictations, format only and Italian Settings
+
+Whisper previously received no_timestamps for plain text. That forces a 30-second
+seek even when the last phrase is incomplete. On the same synthetic Italian
+recording, removing 9.69 seconds from the beginning moved the loss to a whole
+sentence about a train. Enable timestamp tokens when the actual post-VAD input
+exceeds one window. Only imports requesting timestamps get time labels. Join
+ordinary segment text using Whisper's own spacing so internal splits don't
+become paragraphs. Both offsets recovered all missing words with Large v3 Turbo.
+The optional tests/asr/long-italian.sh needs that local model and the Italian
+system voice. The regular gate remains self-contained with the English tiny model.
+
+Offer format only as an explicit third cleanup choice. Keep the AI preference
+for backwards compatibility and leave previous opt-outs verbatim. The local
+formatter recognizes English and Italian cues, keeps ordered list labels, and
+checks that sentence segmentation preserves content. It can run in Claude
+without passing prompts to a model. Choosing AI exposes an explicit download
+button if needed. Choosing format only never loads the cleanup model.
+
+Use catalog entries for Italian Settings, including text passed through helper
+views. Localize tab names before searching them. Keep language names for the
+model prompt independent of UI labels. Punctuation practice follows the
+dictation language, which may differ from the interface language.

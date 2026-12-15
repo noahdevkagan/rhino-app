@@ -138,11 +138,11 @@ struct DictionaryBulkImportView: View {
 
     private func explanation(for row: CustomDictionaryEntry) -> String {
         let heard = row.original.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !heard.isEmpty { return "Replaces “\(heard)” with “\(row.replacement.trimmingCharacters(in: .whitespacesAndNewlines))”." }
+        if !heard.isEmpty { return String(localized: "Replaces “\(heard)” with “\(row.replacement.trimmingCharacters(in: .whitespacesAndNewlines))”.") }
         if DictionaryBulkImport.merge([row], into: entries).added == 0 {
-            return "Already in your dictionary — existing corrections are kept."
+            return String(localized: "Already in your dictionary — existing corrections are kept.")
         }
-        return "Tries close sound-alikes. Add a mishearing if Rhino still gets it wrong."
+        return String(localized: "Tries close sound-alikes. Add a mishearing if Rhino still gets it wrong.")
     }
 
     private var footer: some View {
@@ -162,9 +162,9 @@ struct DictionaryBulkImportView: View {
                 let result = DictionaryBulkImport.merge(rows, into: entries)
                 Text(issues.isEmpty
                      ? "\(rows.count) ready"
-                     : "\(issues.count) \(issues.count == 1 ? "needs" : "need") a correction")
+                     : issues.count == 1 ? "One needs a correction" : "\(issues.count) need a correction")
                     .scaledFont(size: 11).foregroundColor(STheme.hint)
-                Button(result.added == 0 ? "Save words" : "Add \(result.added) \(result.added == 1 ? "word" : "words")") {
+                Button(result.added == 0 ? "Save words" : result.added == 1 ? "Add one word" : "Add \(result.added) words") {
                     guard problems.isEmpty else { return }
                     let saved = DictionaryBulkImport.merge(rows, into: entries)
                     entries = saved.entries

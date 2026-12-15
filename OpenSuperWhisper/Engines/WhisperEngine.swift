@@ -209,7 +209,10 @@ class WhisperEngine: TranscriptionEngine {
         var params = WhisperFullParams()
         params.strategy = settings.useBeamSearch ? .beamSearch : .greedy
         params.nThreads = Int32(nThreads)
-        params.noTimestamps = !settings.showTimestamps
+        // A timestamp-free decode jumps a full 30 s even when the last phrase was
+        // incomplete. Let Whisper seek to its last complete segment on long clips.
+        // Only the output formatter should expose times to the user.
+        params.noTimestamps = !Self.needsTimestamps(sampleCount: samples.count, show: settings.showTimestamps)
         params.suppressBlank = settings.suppressBlankAudio
         params.translate = settings.translateToEnglish
         let isAutoDetect = settings.selectedLanguage == "auto"
@@ -298,7 +301,9 @@ class WhisperEngine: TranscriptionEngine {
             text = Self.timestampedText(
                 texts: kept, times: segmentTimes, transform: { settings.applyCustomDictionary($0) })
         } else {
-            text = kept.map { $0 + "\n" }.joined()
+            // Whisper includes the leading space when a segment starts a new
+            // word. Preserve that spacing (and languages that don't use spaces).
+            text = kept.joined()
         }
 
         let cleanedText = text
@@ -328,6 +333,10 @@ class WhisperEngine: TranscriptionEngine {
     
     func getSupportedLanguages() -> [String] {
         return LanguageUtil.availableLanguages
+    }
+
+    static func needsTimestamps(sampleCount: Int, show: Bool) -> Bool {
+        show || sampleCount > 30 * 16_000
     }
 
     // MARK: - Hallucination filtering

@@ -7,6 +7,22 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### 2026-12-14 — Implement four audit fixes (bucharest)
+
+Implemented the first four recommendations from the [0.1.57 audit](docs/performance-audit-2026-12-14.md).
+Cleanup checks ordered numbers and negation after spoken edits. Runtime Parakeet loads
+are local-only. Cancellation belongs to the active job, and delayed Return requires the
+same process and focused field. Formatting runs off main with bounded context scans.
+
+The Debug build passed 924 unit tests with 8 skips and all seven gate suites.
+On synthetic clips, 10/10 price comparisons retained the exclusion (previously 2/10).
+The 35,600-character formatting probe took 23 ms (previously 3,390 ms).
+The known Priya/Maya correction remains. Still to hand-test in Rhino Dev with a real
+microphone and target app — discard during cleanup, change focus during auto-submit,
+then verify the next recording pastes once.
+Review fixes: auto-submit compares only the app when its focused field is unreadable
+(Messages, Electron), and a discard after the paste skips only Return, not history or the word count.
+
 ### "3-4 s before the bubble pops up" report (2026-12-09, branch claude/new-session-rstcw8)
 
 Scott Rivers (ex Wispr Flow, version and mic unknown): holds Fn, waits 3-4 s for the bubble. By design the mic starts

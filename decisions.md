@@ -2699,3 +2699,24 @@ Code review (2026-12-10): the delay tally counted things that are not a dictatio
 - Long clips on Parakeet v2 (FluidAudio 0.18.6 adds a seam-repair pass over 15 s): identical text
   to master on 22–33 s clips; inference went 150→120 ms and 180→130 ms on two synthetic clips and
   130→190 ms on a 22 s real-voice clip (JFK x2). Fine for dictation.
+
+## 2026-12-14 — Preserve meaning and isolate work in the dictation pipeline
+
+- Compare ordered numbers and English negations against the text **after** accepted
+  spoken edits, including short messages. The cleanup model dropped "not $50"
+  from short requests and reduced an already corrected sentence to just "$50."
+  Allow equivalent units and numbered list markers. Keep the pre-cleanup text
+  whenever the proposed cleanup fails the check.
+- Load installed Parakeet models through FluidAudio's local-only loader. Other
+  loaders can fetch missing files or attempt automatic recovery. Only explicit
+  setup and Settings actions may download. Removed the unused preview vocabulary
+  path because it could fetch an additional CTC model.
+- Each dictation or file job owns its task. Only the job holding the engine
+  permit can request a Whisper abort. Check cancellation after work that can
+  suspend, and skip delayed Return when the process or focused field cannot be
+  confirmed. This prevents discarded text from showing up after cleanup and
+  avoids sending a message in a newly focused field.
+- Snapshot the formatting preferences and run recognition output formatting off
+  the main actor. Scan idioms and neighboring words once per pass and build the
+  result forward in the original UTF-16 coordinates. Repeated full-text scans
+  made long imports take seconds even after inference had finished.

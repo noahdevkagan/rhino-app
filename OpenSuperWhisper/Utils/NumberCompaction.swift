@@ -38,7 +38,7 @@ enum NumberCompaction {
         "hundred": 100, "thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000,
     ]
 
-    private static let numberWord = "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)"
+    static let numberWord = "(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)"
     /// A run of number words separated by spaces or hyphens.
     private static let phraseRegex = try! NSRegularExpression(
         pattern: "(?i)\\b\(numberWord)(?:[ \t-]+(?:and[ \t-]+)?\(numberWord))*\\b")
@@ -58,8 +58,14 @@ enum NumberCompaction {
             result = compactArticleMagnitudes(in: result)
         }
         result = compactSpelledNumbers(in: result, style: style)
-        result = replace(percentRegex, in: result) { m in "\(m[1])%" }
-        result = replace(meridiemRegex, in: result) { m in "\(m[1])\(m[2].lowercased())m" }
+        result = percentRegex.stringByReplacingMatches(
+            in: result, range: NSRange(result.startIndex..., in: result), withTemplate: "$1%")
+        result = replace(meridiemRegex, in: result, protectPhrases: false) { m, _, after in
+            // The last dot doubles as sentence punctuation before the next sentence.
+            let next = after.drop(while: \.isWhitespace).first
+            let period = m[0].hasSuffix(".") && next?.isUppercase == true ? "." : ""
+            return "\(m[1])\(m[2].lowercased())m" + period
+        }
         return result
     }
 
@@ -72,10 +78,7 @@ enum NumberCompaction {
     /// Preserve each fractional digit as text, including zeros and long sequences;
     /// floating-point arithmetic would round exactly the numbers users are dictating.
     private static func compactDecimals(in text: String) -> String {
-        replace(decimalRegex, in: text) { groups, range in
-            guard !isProtected(in: text, range: range) else { return groups[0] }
-            let before = (text as NSString).substring(to: range.location)
-            let after = (text as NSString).substring(from: NSMaxRange(range))
+        replace(decimalRegex, in: text) { groups, before, after in
             // A regex may find a second, overlapping decimal after rejecting the
             // first. Never convert the tail of a dotted/version-like sequence.
             guard before.range(of: "(?:" + numberWord + "|[0-9])[ \\t-]+$",
@@ -126,6 +129,20 @@ enum NumberCompaction {
         return parse(tokens.filter { $0 != "and" }, style: style)
     }
 
+    /// Comparison only. Normalize ordinary quantities even when Smart would
+    /// keep the words ("send five"), without guessing years or phone numbers.
+    static func comparisonText(_ text: String) -> String {
+        let numbers = replace(phraseRegex, in: compactDecimals(in: text), protectPhrases: false) { m, _, _ in
+            guard let value = parsePhrase(m[0]), magnitudes[m[0].lowercased()] == nil else { return m[0] }
+            return String(value)
+        }
+        return replace(ordinalRegex, in: numbers, protectPhrases: false) { m, _, _ in
+            guard let unit = ordinalUnits[m[2].lowercased()] else { return m[0] }
+            let n = (tens[m[1].lowercased()] ?? 0) + unit
+            return String(n) + ordinalSuffix(n)
+        }
+    }
+
     /// A small cleanup model can ignore the preservation instruction. In Keep as
     /// spoken mode, reject that cleanup rather than silently changing number words
     /// to digits (or changing numeric values). Casing and ordinary punctuation may vary.
@@ -145,7 +162,7 @@ enum NumberCompaction {
     /// in the type comment). Grouped with thousands separators from 10,000 up —
     /// "42,000" reads like a person typed it; "1200" stays compact.
     private static func compactSpelledNumbers(in text: String, style: NumberFormattingStyle) -> String {
-        replace(phraseRegex, in: text) { m, range in
+        replace(phraseRegex, in: text) { m, before, after in
             let phrase = m[0]
             let tokens = phrase.lowercased()
                 .replacingOccurrences(of: "-", with: " ")
@@ -154,12 +171,10 @@ enum NumberCompaction {
             // A magnitude with no count is prose or a title, not a figure: "thanks a
             // million", "Million Dollar Weekend", "a hundred times better".
             if words.count == 1, magnitudes[words[0]] != nil { return phrase }
-            guard !isProtected(in: text, range: range),
-                  qualifies(words, in: text, matchRange: range, style: style) else { return phrase }
+            guard qualifies(words, before: before, after: after, style: style) else { return phrase }
             guard let value = parsePhrase(phrase, style: style) else {
                 if style == .digits,
-                   let literal = digitsFallback(words: words, tokens: tokens, phrase: phrase,
-                                                after: (text as NSString).substring(from: NSMaxRange(range))) {
+                   let literal = digitsFallback(words: words, tokens: tokens, phrase: phrase, after: after) {
                     return literal
                 }
                 return phrase
@@ -202,12 +217,10 @@ enum NumberCompaction {
     /// magnitude used as a figure of speech or an adjective stays a word: "thanks a
     /// million", "a million dollar idea", "a hundred times better".
     private static func compactArticleMagnitudes(in text: String) -> String {
-        replace(articleMagnitudeRegex, in: text) { m, range in
-            guard !isProtected(in: text, range: range) else { return m[0] }
+        replace(articleMagnitudeRegex, in: text) { m, _, after in
             let words = m[1].lowercased().replacingOccurrences(of: "-", with: " ")
                 .split(whereSeparator: { $0.isWhitespace }).map(String.init).filter { $0 != "and" }
             if words.count == 1 {
-                let after = (text as NSString).substring(from: NSMaxRange(range))
                 guard after.range(of: "^[ \\t]+(?:(?!times\\b)[a-z]+s|people|men|women|children|feet|of|percent)\\b",
                                   options: [.regularExpression, .caseInsensitive]) != nil else { return m[0] }
             }
@@ -239,11 +252,8 @@ enum NumberCompaction {
     /// usually prose ("first of all", "my second job") and converts only beside a
     /// month ("October third", "the third of October").
     private static func compactOrdinals(in text: String) -> String {
-        replace(ordinalRegex, in: text) { m, range in
-            guard !isProtected(in: text, range: range), let unit = ordinalUnits[m[2].lowercased()] else { return m[0] }
-            let source = text as NSString
-            let before = source.substring(to: range.location)
-            let after = source.substring(from: NSMaxRange(range))
+        replace(ordinalRegex, in: text) { m, before, after in
+            guard let unit = ordinalUnits[m[2].lowercased()] else { return m[0] }
             let value: Int
             if m[1].isEmpty {
                 let afterMonth = before.range(of: "\\b(?:" + monthsBefore + ")[ \\t]+(?:the[ \\t]+)?$",
@@ -276,13 +286,10 @@ enum NumberCompaction {
     // stays as recognized. This is deliberately English-only, not a language model.
     private static let quantities = "items?|people|persons?|lemons?|apples?|tickets?|times|days?|weeks?|months?|years?|hours?|minutes?|seconds?|dollars?|cents?|euros?|pounds?|kilograms?|grams?|miles?|kilometers?|metres?|meters?|feet|foot|inches|litres?|liters?|percent|emails?|messages?|calls?|meetings?|files?|pages?|slides?|words?|characters?|customers?|users?|orders?|copies|seats?|bottles?|cups?|tablespoons?|teaspoons?|units?|points?|degrees?"
 
-    private static func qualifies(_ words: [String], in text: String,
-                                  matchRange: NSRange, style: NumberFormattingStyle) -> Bool {
+    private static func qualifies(_ words: [String], before: String, after: String,
+                                  style: NumberFormattingStyle) -> Bool {
         guard !words.isEmpty else { return false }
         if words.contains(where: { magnitudes[$0] != nil }) || words.count >= 2 { return true }
-        let source = text as NSString
-        let before = source.substring(to: matchRange.location)
-        let after = source.substring(from: NSMaxRange(matchRange))
         // A number alone is usually a form-field answer: "Seven." → "7."
         let padding = CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)
         let isLoneAnswer = before.trimmingCharacters(in: padding).isEmpty
@@ -305,10 +312,7 @@ enum NumberCompaction {
                            options: [.regularExpression, .caseInsensitive]) != nil
     }
 
-    private static func isProtected(in text: String, range: NSRange) -> Bool {
-        let source = text as NSString
-        let before = source.substring(to: range.location)
-        let after = source.substring(from: NSMaxRange(range))
+    private static func isProtected(before: String, after: String) -> Bool {
         // Don't rewrite pieces of hyphenated idioms, URLs, addresses or identifiers.
         let attached = CharacterSet(charactersIn: "-/@_.")
         if let last = before.unicodeScalars.last, attached.contains(last) { return true }
@@ -321,8 +325,7 @@ enum NumberCompaction {
         // A decimal needs a decimal parser; never partially turn "point seven" into 7.
         if before.range(of: "\\bpoint\\s+$", options: [.regularExpression, .caseInsensitive]) != nil
             || after.range(of: "^\\s+point\\b", options: [.regularExpression, .caseInsensitive]) != nil { return true }
-        return idiomRegex.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .contains { NSIntersectionRange($0.range, range) == range }
+        return false
     }
 
     private static let idiomRegex = try! NSRegularExpression(pattern:
@@ -382,27 +385,49 @@ enum NumberCompaction {
         return String(value)
     }
 
-    private static func replace(_ regex: NSRegularExpression, in text: String,
-                                _ transform: ([String], NSRange) -> String) -> String {
-        var result = text
-        // Iterate matches back-to-front so earlier ranges stay valid.
-        let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
-        for match in matches.reversed() {
-            var groups: [String] = []
-            for i in 0..<match.numberOfRanges {
-                let r = match.range(at: i)
-                groups.append(r.location == NSNotFound ? "" : (text as NSString).substring(with: r))
-            }
-            let replacement = transform(groups, match.range)
-            if let range = Range(match.range, in: result) {
-                result.replaceSubrange(range, with: replacement)
-            }
-        }
-        return result
-    }
+    /// Context rules inspect only adjacent words. Include three on either side
+    /// (the longest lookaround is "of the September") and preserve whitespace.
+    /// Walk both sorted range lists once, in the original UTF-16 coordinates.
+    private static let tokenRegex = try! NSRegularExpression(pattern: #"\S+"#)
 
     private static func replace(_ regex: NSRegularExpression, in text: String,
-                                _ transform: ([String]) -> String) -> String {
-        replace(regex, in: text) { groups, _ in transform(groups) }
+                                protectPhrases: Bool = true,
+                                _ transform: ([String], String, String) -> String) -> String {
+        let source = text as NSString
+        let full = NSRange(location: 0, length: source.length)
+        let matches = regex.matches(in: text, range: full)
+        guard !matches.isEmpty else { return text }
+        let idioms = protectPhrases ? idiomRegex.matches(in: text, range: full) : []
+        let tokens = tokenRegex.matches(in: text, range: full)
+        var idiom = 0, token = 0, cursor = 0
+        var result = ""
+        for match in matches {
+            let range = match.range
+            let end = NSMaxRange(range)
+            while idiom < idioms.count, NSMaxRange(idioms[idiom].range) <= range.location { idiom += 1 }
+            if idiom < idioms.count, NSIntersectionRange(idioms[idiom].range, range) == range {
+                continue
+            }
+            while token < tokens.count, NSMaxRange(tokens[token].range) <= range.location { token += 1 }
+            let start = token > 3 ? tokens[token - 3].range.location : 0
+            while token < tokens.count, tokens[token].range.location < end { token += 1 }
+            let stop = token + 3 < tokens.count ? tokens[token + 3].range.location : source.length
+            let before = source.substring(with: NSRange(location: start, length: range.location - start))
+            let after = source.substring(with: NSRange(location: end, length: stop - end))
+            if protectPhrases && isProtected(before: before, after: after) { continue }
+
+            let groups = (0..<match.numberOfRanges).map { index -> String in
+                let r = match.range(at: index)
+                return r.location == NSNotFound ? "" : source.substring(with: r)
+            }
+            let replacement = transform(groups, before, after)
+            guard replacement != groups[0] else { continue }
+            result += source.substring(with: NSRange(location: cursor, length: range.location - cursor))
+            result += replacement
+            cursor = end
+        }
+        guard cursor > 0 else { return text }
+        result += source.substring(from: cursor)
+        return result
     }
 }

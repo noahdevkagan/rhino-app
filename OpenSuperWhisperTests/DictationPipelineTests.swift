@@ -136,6 +136,88 @@ final class DictationPipelineTests: XCTestCase {
         XCTAssertEqual(pipeline.pendingCount, 0, "pendingCount returns to zero once drained")
     }
 
+    func testDiscardDuringCleanupDoesNotPasteOrDiscardNextTake() async throws {
+        let prefs = AppPreferences.shared
+        let (history, paste) = (prefs.saveTranscriptionHistory, prefs.autoPasteTranscription)
+        prefs.saveTranscriptionHistory = false
+        prefs.autoPasteTranscription = false
+        let board = NSPasteboard(name: .init(UUID().uuidString))
+        let original = TranscriptInserter.pasteboard
+        TranscriptInserter.pasteboard = board
+        let pipeline = DictationPipeline.shared
+        defer {
+            pipeline.transcribeOverride = nil
+            pipeline.cleanupOverride = nil
+            prefs.saveTranscriptionHistory = history
+            prefs.autoPasteTranscription = paste
+            TranscriptInserter.pasteboard = original
+            board.releaseGlobally()
+        }
+        func enqueue() throws -> URL {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data([1]).write(to: url)
+            pipeline.enqueue(tempURL: url, startedAt: Date(), streamedFallback: "", context: .init(), modelOption: nil)
+            return url
+        }
+        var seen: [URL] = []
+        pipeline.transcribeOverride = { url, _ in
+            seen.append(url)
+            XCTAssertNil(board.string(forType: .string), "Discarded text reached the clipboard")
+            return seen.count == 1 ? "Discard me" : "Keep me"
+        }
+        var resume: CheckedContinuation<Void, Never>?
+        pipeline.cleanupOverride = { text in
+            if text == "Discard me" {
+                await withCheckedContinuation { resume = $0 }
+            }
+            return text
+        }
+        let first = try enqueue()
+        let queued = try enqueue()
+        for _ in 0..<500 where resume == nil { try await Task.sleep(nanoseconds: 2_000_000) }
+        let continuation = try XCTUnwrap(resume)
+        XCTAssertEqual(pipeline.pendingCount, 2)
+        pipeline.discardEverything()
+        let next = try enqueue()
+        continuation.resume()
+        for _ in 0..<500 where pipeline.isProcessing { try await Task.sleep(nanoseconds: 2_000_000) }
+        XCTAssertEqual(seen, [first, next])
+        XCTAssertEqual(pipeline.pendingCount, 0)
+        XCTAssertTrue(board.string(forType: .string)?.contains("Keep me") == true)
+        for url in [first, queued, next] { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path)) }
+    }
+
+    func testSubmitRequiresSameProcessAndFieldAndUncancelledTake() async throws {
+        typealias Target = DictationPipeline.SubmitTarget
+        let a = Target(processID: 1, field: FocusToken(ref: "field" as NSString))
+        let hidden = Target(processID: 1, field: nil)
+        var returns = 0
+        for target in [a, Target(processID: 2, field: a.field),
+                       Target(processID: 1, field: FocusToken(ref: "other" as NSString)), nil] {
+            try await DictationPipeline.submitIfUnchanged(a, current: { target }, pressReturn: { returns += 1 })
+        }
+        XCTAssertEqual(returns, 1, "Only the same app and field submits")
+        // An app that hides its focused element (Messages, Electron) still submits,
+        // and so does a take with no reading at insert time.
+        for (target, now) in [(hidden, hidden), (hidden, a), (nil, a)] as [(Target?, Target?)] {
+            try await DictationPipeline.submitIfUnchanged(target, current: { now }, pressReturn: { returns += 1 })
+        }
+        XCTAssertEqual(returns, 4)
+        try await DictationPipeline.submitIfUnchanged(hidden, current: { Target(processID: 2, field: nil) },
+                                                      pressReturn: { returns += 1 })
+        XCTAssertEqual(returns, 4, "Another app took focus")
+        let pending = Task {
+            try await DictationPipeline.submitIfUnchanged(a, current: { a }, pressReturn: { returns += 1 })
+        }
+        await Task.yield()
+        pending.cancel()
+        do {
+            try await pending.value
+            XCTFail("A cancelled submit should throw")
+        } catch is CancellationError {}
+        XCTAssertEqual(returns, 4)
+    }
+
     /// A Command Mode take hands its transcript to the rewrite as the instruction, with the
     /// captured selection, and never reaches dictation insertion or history.
     func testCommandTakeRoutesTranscriptToRewrite() async {

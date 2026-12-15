@@ -10,11 +10,11 @@ enum DictionaryBulkImport {
 
         var errorDescription: String? {
             switch self {
-            case .empty: return "Paste at least one word."
+            case .empty: return String(localized: "Paste at least one word.")
             case .columns(let line):
-                return "Line \(line) has more than two columns. Paste the correct spelling, then how Rhino hears it."
+                return String(localized: "Line \(line) has more than two columns. Paste the correct spelling, then how Rhino hears it.")
             case .missingSpelling(let line):
-                return "Line \(line) needs a correct spelling in the first column."
+                return String(localized: "Line \(line) needs a correct spelling in the first column.")
             }
         }
     }
@@ -39,14 +39,14 @@ enum DictionaryBulkImport {
     static func problem(for row: CustomDictionaryEntry, rows: [CustomDictionaryEntry],
                         existing: [CustomDictionaryEntry], soundAlikes: Bool) -> String? {
         let correct = row.replacement.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !correct.isEmpty else { return "Enter the correct spelling." }
+        guard !correct.isEmpty else { return String(localized: "Enter the correct spelling.") }
         let heard = row.original.trimmingCharacters(in: .whitespacesAndNewlines)
         if !heard.isEmpty {
             if let conflict = (existing + rows).first(where: {
                 $0.replacement.trimmingCharacters(in: .whitespacesAndNewlines) != correct
                     && $0.triggers.contains { $0.caseInsensitiveCompare(heard) == .orderedSame }
             }) {
-                return "“\(heard)” already corrects to “\(conflict.replacement)”. Use a different mishearing."
+                return String(localized: "“\(heard)” already corrects to “\(conflict.replacement)”. Use a different mishearing.")
             }
             return nil
         }
@@ -54,9 +54,9 @@ enum DictionaryBulkImport {
         // already saved or another line of the same paste already carries the mishearing.
         if (existing + rows).contains(where: { $0.id != row.id && sameWord($0, row) }) { return nil }
         if SoundAlike.eligibleTerms([row]).isEmpty {
-            return "Add how Rhino spells this now — short words and phrases need an exact match."
+            return String(localized: "Add how Rhino spells this now — short words and phrases need an exact match.")
         }
-        return soundAlikes ? nil : "Add how Rhino spells this now — sound-alike fixing is off in Settings → Output."
+        return soundAlikes ? nil : String(localized: "Add how Rhino spells this now — sound-alike fixing is off in Settings → Output.")
     }
 
     struct Result {
@@ -67,9 +67,18 @@ enum DictionaryBulkImport {
 
         var summary: String {
             var parts: [String] = []
-            if added > 0 { parts.append("Added \(added) \(added == 1 ? "word" : "words")") }
-            if updated > 0 { parts.append("Updated \(updated) \(updated == 1 ? "word" : "words")") }
-            if skipped > 0 { parts.append("Skipped \(skipped) \(skipped == 1 ? "duplicate" : "duplicates")") }
+            if added > 0 {
+                parts.append(added == 1 ? String(localized: "Added 1 word")
+                             : String(localized: "Added \(added) words"))
+            }
+            if updated > 0 {
+                parts.append(updated == 1 ? String(localized: "Updated 1 word")
+                             : String(localized: "Updated \(updated) words"))
+            }
+            if skipped > 0 {
+                parts.append(skipped == 1 ? String(localized: "Skipped 1 duplicate")
+                             : String(localized: "Skipped \(skipped) duplicates"))
+            }
             return parts.joined(separator: " · ")
         }
     }

@@ -9840,6 +9840,3506 @@
           }
         }
       }
+    },
+    "Optimizing for this Mac… (one-time, can take a few minutes)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottimizzazione per questo Mac… (solo la prima volta, può richiedere qualche minuto)"
+          }
+        }
+      }
+    },
+    "Loading model…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento del modello…"
+          }
+        }
+      }
+    },
+    "Turbo V3 large": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo V3 grande"
+          }
+        }
+      }
+    },
+    "Turbo V3 medium": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo V3 medio"
+          }
+        }
+      }
+    },
+    "Turbo V3 small": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbo V3 piccolo"
+          }
+        }
+      }
+    },
+    "Hebrew — ivrit.ai Turbo v3": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebraico — ivrit.ai Turbo v3"
+          }
+        }
+      }
+    },
+    "Dictation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettatura"
+          }
+        }
+      }
+    },
+    "Models": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli"
+          }
+        }
+      }
+    },
+    "Output": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo"
+          }
+        }
+      }
+    },
+    "History & Privacy": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronologia e privacy"
+          }
+        }
+      }
+    },
+    "Search…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca…"
+          }
+        }
+      }
+    },
+    "Close settings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi le impostazioni"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archiviazione"
+          }
+        }
+      }
+    },
+    "Models directory": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartella dei modelli"
+          }
+        }
+      }
+    },
+    "Open in Finder": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri nel Finder"
+          }
+        }
+      }
+    },
+    "Fast, on-device": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapido, sul Mac"
+          }
+        }
+      }
+    },
+    "Accurate · 99 langs": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preciso · 99 lingue"
+          }
+        }
+      }
+    },
+    "Experimental: Cohere Nano": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperimentale — Cohere Nano"
+          }
+        }
+      }
+    },
+    "Experimental: Cohere Nano ›": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperimentale — Cohere Nano ›"
+          }
+        }
+      }
+    },
+    "Whisper models": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli Whisper"
+          }
+        }
+      }
+    },
+    "Parakeet models": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli Parakeet"
+          }
+        }
+      }
+    },
+    "Cohere models": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli Cohere"
+          }
+        }
+      }
+    },
+    "Most people should stay on Parakeet: it's as accurate overall and about 8x faster. Try Nano if you have a South Asian accent (a bit more accurate in our tests) or switch between languages, since it detects the language on its own. No live preview or timestamps.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per la maggior parte delle persone consigliamo Parakeet. Offre una precisione simile ed è circa 8 volte più veloce. Prova Nano se hai un accento dell’Asia meridionale (nei nostri test è un po’ più preciso) o se alterni più lingue, perché le riconosce automaticamente. Non offre l’anteprima in tempo reale né i riferimenti temporali."
+          }
+        }
+      }
+    },
+    "Download model (~1 GB)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica il modello (~1 GB)"
+          }
+        }
+      }
+    },
+    "Required — cleanup is skipped until it's downloaded. One-time download.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica il modello una sola volta per attivare la pulizia con l’IA."
+          }
+        }
+      }
+    },
+    "Skip formatting and AI cleanup. Your dictionary and other settings still apply.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta la formattazione e la pulizia con l’IA. Il dizionario e le altre impostazioni restano attivi."
+          }
+        }
+      }
+    },
+    "Formats lists and emails, privately on your Mac": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formatta elenchi ed email in locale sul Mac"
+          }
+        }
+      }
+    },
+    "What happens to your text, in pipeline order": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come viene elaborato il testo, in ordine"
+          }
+        }
+      }
+    },
+    "Transcription language": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua di trascrizione"
+          }
+        }
+      }
+    },
+    "Brit mode": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inglese britannico"
+          }
+        }
+      }
+    },
+    "Colour, organise, centre, and “Hi Steve” without the comma": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour, organise, centre e “Hi Steve” senza virgola"
+          }
+        }
+      }
+    },
+    "Imported files": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File importati"
+          }
+        }
+      }
+    },
+    "Include timestamps": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includi riferimenti temporali"
+          }
+        }
+      }
+    },
+    "Not available with Cohere Nano. Switch to Parakeet or Whisper for timestamps.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funzione non disponibile con Cohere Nano. Passa a Parakeet o Whisper per i riferimenti temporali."
+          }
+        }
+      }
+    },
+    "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica i tempi approssimativi nelle trascrizioni audio e video dalla prossima importazione o rielaborazione."
+          }
+        }
+      }
+    },
+    "Numbers": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numeri"
+          }
+        }
+      }
+    },
+    "Number formatting": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato dei numeri"
+          }
+        }
+      }
+    },
+    "Cleanup": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulizia"
+          }
+        }
+      }
+    },
+    "Strip um, uh, er… before inserting": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina esitazioni come um, uh, er… prima di inserire il testo"
+          }
+        }
+      }
+    },
+    "Text cleanup": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulizia del testo"
+          }
+        }
+      }
+    },
+    "Verbatim": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo fedele"
+          }
+        }
+      }
+    },
+    "Format only": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo formattazione"
+          }
+        }
+      }
+    },
+    "Clean up with AI": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulizia con l’IA"
+          }
+        }
+      }
+    },
+    "Spoken edits": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correzioni vocali"
+          }
+        }
+      }
+    },
+    "Say “scrap that” to replace what you just said": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di’ “scrap that” per sostituire quello che hai appena detto"
+          }
+        }
+      }
+    },
+    "Capitals": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maiuscole"
+          }
+        }
+      }
+    },
+    "Sentence case": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maiuscola a inizio frase"
+          }
+        }
+      }
+    },
+    "Start with a capital, end with a period. Off: lowercase, no period, for slotting phrases into a sentence. Where Rhino can read the text around your cursor, it matches the sentence either way": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia con la maiuscola e termina con il punto. Disattiva per inserire frammenti in minuscolo senza punto finale. Se può leggere il testo attorno al cursore, Rhino si adatta comunque alla frase."
+          }
+        }
+      }
+    },
+    "Dictionary": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizionario"
+          }
+        }
+      }
+    },
+    "Custom dictionary": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizionario personale"
+          }
+        }
+      }
+    },
+    "Names and jargon, spelled your way": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomi e termini tecnici scritti come vuoi tu"
+          }
+        }
+      }
+    },
+    "Fix sound-alikes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correggi parole dal suono simile"
+          }
+        }
+      }
+    },
+    "A word you add also fixes near-miss spellings of it that aren't real words — add “Klaviyo” and “Clavio” or “Claviyo” get fixed too, without listing them. Real words are never changed (“Stripe” won't touch “strip”), and words under 5 letters need an exact “hears it as” spelling.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi “Klaviyo” e Rhino correggerà anche grafie simili come “Clavio” o “Claviyo” se non sono parole esistenti. Le parole reali restano invariate (“Stripe” non cambia “strip”). Per le parole con meno di 5 lettere indica esattamente come le trascrive Rhino."
+          }
+        }
+      }
+    },
+    "Learn from my fixes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impara dalle mie correzioni"
+          }
+        }
+      }
+    },
+    "Fix a word Rhino got wrong right after dictating (Apsumo → AppSumo, kubernets → kubernetes) and Rhino adds it here, with an Undo. Lowercase words count too. Swapping in a different real word (ran → run), joining words into an ordinary word (any way → anyway) or rewording doesn't. Rhino reads the field for 30 seconds after a dictation to notice; nothing it reads is kept.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correggi una parola subito dopo la dettatura (Apsumo → AppSumo, kubernets → kubernetes) e Rhino la aggiungerà qui. Puoi annullare l’aggiunta. Vale anche per le minuscole. Non vengono appresi cambi fra parole esistenti, unioni di parole o riformulazioni. Rhino legge il campo per 30 secondi dopo la dettatura senza conservare il testo letto."
+          }
+        }
+      }
+    },
+    "Boost recognition": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migliora il riconoscimento"
+          }
+        }
+      }
+    },
+    "Also bias the model toward these terms while listening, not just fix them afterward. Helps rare, distinctive words (e.g. “Kubernetes”) — but can over-correct short, common ones. Leave off if it replaces too much.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggerisce questi termini al modello già durante l’ascolto. È utile per parole rare come “Kubernetes”, ma può correggere troppo spesso quelle brevi e comuni. In tal caso disattiva questa opzione."
+          }
+        }
+      }
+    },
+    "Teach punctuation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insegna la punteggiatura"
+          }
+        }
+      }
+    },
+    "Delivery": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserimento"
+          }
+        }
+      }
+    },
+    "Copy to clipboard": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia negli appunti"
+          }
+        }
+      }
+    },
+    "Also keep the transcription on the clipboard. When off, your previous clipboard comes back after pasting and dictations stay out of clipboard history": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva la trascrizione anche negli appunti. Se disattivato, dopo aver incollato il testo Rhino ripristina gli appunti precedenti ed esclude la dettatura dalla cronologia degli appunti."
+          }
+        }
+      }
+    },
+    "Auto-paste transcription": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla automaticamente"
+          }
+        }
+      }
+    },
+    "Insert the transcription into the focused app": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisce la trascrizione nell’app attiva"
+          }
+        }
+      }
+    },
+    "Paste instead of typing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla invece di digitare"
+          }
+        }
+      }
+    },
+    "⌘V instead of synthetic keystrokes — helps in Electron apps and Messages": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa ⌘V al posto dei tasti simulati. Utile nelle app Electron e in Messaggi"
+          }
+        }
+      }
+    },
+    "Notify when no paste target": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisa se non puoi incollare"
+          }
+        }
+      }
+    },
+    "\"Copied — press ⌘V\" if no text field is focused": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra “Copiato, premi ⌘V” se nessun campo di testo è attivo"
+          }
+        }
+      }
+    },
+    "Suppress blank audio": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignora l’audio vuoto"
+          }
+        }
+      }
+    },
+    "Add space after sentence": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi uno spazio dopo la frase"
+          }
+        }
+      }
+    },
+    "Useful when dictating in bursts": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utile quando detti a più riprese"
+          }
+        }
+      }
+    },
+    "Save transcription history": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva la cronologia delle trascrizioni"
+          }
+        }
+      }
+    },
+    "Off = nothing is ever written to disk — only the current transcription is kept in memory for pasting": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se disattivato, non viene salvato nulla sul disco. Solo la trascrizione corrente resta in memoria per poterla incollare."
+          }
+        }
+      }
+    },
+    "Transcriptions directory": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartella delle trascrizioni"
+          }
+        }
+      }
+    },
+    "Retention": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservazione"
+          }
+        }
+      }
+    },
+    "Limit number of recordings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limita il numero di registrazioni"
+          }
+        }
+      }
+    },
+    "Delete old recordings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina le vecchie registrazioni"
+          }
+        }
+      }
+    },
+    "Both limits combine — whichever is hit first wins. Cleanup runs automatically, never while a transcription is being processed.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si applica il primo limite raggiunto. L’eliminazione è automatica e non avviene mai durante una trascrizione."
+          }
+        }
+      }
+    },
+    "App language": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lingua dell’app"
+          }
+        }
+      }
+    },
+    "Relaunch to apply.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia l’app per applicare la modifica."
+          }
+        }
+      }
+    },
+    "Relaunch to apply the new language": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia per applicare la nuova lingua"
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia al login"
+          }
+        }
+      }
+    },
+    "Start in the menu bar": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia nella barra dei menu"
+          }
+        }
+      }
+    },
+    "Hide menu bar icon": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi l’icona nella barra dei menu"
+          }
+        }
+      }
+    },
+    "Remove the rhino from the menu bar. Dictation keeps working; reopen this window by launching Rhino again from Applications or Spotlight.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove l’icona di Rhino dalla barra dei menu. La dettatura resta attiva. Per riaprire la finestra, avvia Rhino da Applicazioni o Spotlight."
+          }
+        }
+      }
+    },
+    "Safeguards": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precauzioni"
+          }
+        }
+      }
+    },
+    "Verbatim in AI & terminal apps": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testo fedele nelle app di IA e nei terminali"
+          }
+        }
+      }
+    },
+    "Skip AI cleanup when dictating into Claude, ChatGPT, or a terminal, so instructions meant for that AI arrive word for word. Only applies while “Clean up with AI” is on.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta la pulizia con l’IA quando detti in Claude, ChatGPT o un terminale, così le istruzioni restano invariate. Si applica solo con “Pulizia con l’IA”."
+          }
+        }
+      }
+    },
+    "Hold very long recordings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trattieni le registrazioni molto lunghe"
+          }
+        }
+      }
+    },
+    "Recordings over 5 minutes are copied to the clipboard instead of pasted, so a mic left running can't dump its transcript into your document.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia negli appunti le registrazioni di oltre 5 minuti senza incollarle, per evitare di inserire testo per errore se il microfono resta acceso."
+          }
+        }
+      }
+    },
+    "Debug mode": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modalità di debug"
+          }
+        }
+      }
+    },
+    "Extra logging and diagnostic output.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunge registri e informazioni di diagnostica."
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizzazioni"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfono"
+          }
+        }
+      }
+    },
+    "To hear your dictation. Audio never leaves this Mac.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ascoltare la dettatura. L’audio resta sempre su questo Mac."
+          }
+        }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibilità"
+          }
+        }
+      }
+    },
+    "To paste text into other apps and watch the recording shortcut. These two are the only permissions Rhino needs.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per incollare il testo nelle altre app e rilevare la scorciatoia di registrazione. A Rhino bastano queste due autorizzazioni."
+          }
+        }
+      }
+    },
+    "Checkbox already on in System Settings but pasting doesn't work? The grant has gone stale — in Privacy & Security → Accessibility, remove Rhino with the − button, add it back, then relaunch Rhino.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’opzione è già attiva ma non riesci a incollare? In Impostazioni di Sistema → Privacy e sicurezza → Accessibilità, rimuovi Rhino con il pulsante −, aggiungilo di nuovo e riavvialo."
+          }
+        }
+      }
+    },
+    "Trigger": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoie"
+          }
+        }
+      }
+    },
+    "Recording trigger": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoia di registrazione"
+          }
+        }
+      }
+    },
+    "Click Add, then do the thing: press a combination with ⌘ ⌥ ⌃, or tap a single modifier on its own. Keep several and use whichever suits the moment.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic su Aggiungi, poi premi una combinazione con ⌘ ⌥ ⌃ oppure un singolo modificatore. Puoi salvare più scorciatoie e scegliere di volta in volta."
+          }
+        }
+      }
+    },
+    "Cancel shortcut": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoia per annullare"
+          }
+        }
+      }
+    },
+    "Discards the recording. Esc on its own is fine here; ⌫ clears it": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarta la registrazione. Puoi usare anche solo Esc. Premi ⌫ per rimuovere la scorciatoia"
+          }
+        }
+      }
+    },
+    "Hold to record": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto per registrare"
+          }
+        }
+      }
+    },
+    "Hands-free mode": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modalità a mani libere"
+          }
+        }
+      }
+    },
+    "Double-press the shortcut to lock recording on; press again to stop": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premi due volte la scorciatoia per continuare a registrare e di nuovo per interrompere"
+          }
+        }
+      }
+    },
+    "Command Mode": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modalità comandi"
+          }
+        }
+      }
+    },
+    "Edit selected text by voice": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica il testo selezionato con la voce"
+          }
+        }
+      }
+    },
+    "Select text in any app, hold the shortcut and say what to do: “make this shorter”, “more polite”, “turn into bullets”, “translate to Spanish”. The AI model on this Mac rewrites it in place; ⌘Z undoes it. Needs the AI cleanup model.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona il testo in qualsiasi app, tieni premuta la scorciatoia e di’ cosa fare, ad esempio “accorcia”, “rendi più cortese”, “crea un elenco” o “traduci in spagnolo”. Il modello sul Mac riscrive il testo al suo posto. Premi ⌘Z per annullare. Richiede il modello di pulizia con l’IA."
+          }
+        }
+      }
+    },
+    "Command Mode shortcut": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoia per i comandi"
+          }
+        }
+      }
+    },
+    "A combination with ⌘ ⌥ ⌃. Hold it while you speak; ⌫ clears it": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una combinazione con ⌘ ⌥ ⌃. Tienila premuta mentre parli. Premi ⌫ per rimuoverla"
+          }
+        }
+      }
+    },
+    "While recording": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durante la registrazione"
+          }
+        }
+      }
+    },
+    "Parakeet only": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo Parakeet"
+          }
+        }
+      }
+    },
+    "Music, Spotify and Chrome resume when playback is confirmed. Resume other browsers manually.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musica, Spotify e Chrome riprendono se la riproduzione è confermata. Riavvia manualmente gli altri browser."
+          }
+        }
+      }
+    },
+    "Input": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresso audio"
+          }
+        }
+      }
+    },
+    "Also switchable from the menu bar": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi cambiarlo anche dalla barra dei menu"
+          }
+        }
+      }
+    },
+    "System Default": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinito di sistema"
+          }
+        }
+      }
+    },
+    "Indicator": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicatore"
+          }
+        }
+      }
+    },
+    "Position": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione"
+          }
+        }
+      }
+    },
+    "Where the bubble appears while recording": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dove appare la bolla durante la registrazione"
+          }
+        }
+      }
+    },
+    "Your Mac also opens the emoji picker when Fn is pressed on its own, so it will pop up when you dictate. Stop it in System Settings → Keyboard → “Press 🌐 key to” → Do Nothing.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tasto Fn apre anche il pannello delle emoji durante la dettatura. In Impostazioni di Sistema → Tastiera, scegli “Nessuna azione” per il tasto 🌐."
+          }
+        }
+      }
+    },
+    "Rhino turned off the Mac's press-Fn-for-emoji shortcut so it doesn't pop up mid-dictation. Emoji stays available with ⌃⌘Space; undo in System Settings → Keyboard.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino ha disattivato la scorciatoia Fn per le emoji durante la dettatura. Usa ⌃⌘Spazio per le emoji o ripristina la scorciatoia in Impostazioni di Sistema → Tastiera."
+          }
+        }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentito"
+          }
+        }
+      }
+    },
+    "Grant…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorizza…"
+          }
+        }
+      }
+    },
+    "14 languages · auto-detect": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 lingue · rilevamento automatico"
+          }
+        }
+      }
+    },
+    "Fastest and most accurate for English": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il più veloce e preciso per l’inglese"
+          }
+        }
+      }
+    },
+    "Best for non-English languages, 1.6 GB": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideale per lingue diverse dall’inglese, 1,6 GB"
+          }
+        }
+      }
+    },
+    "Smart": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatico"
+          }
+        }
+      }
+    },
+    "Prefer digits": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferisci le cifre"
+          }
+        }
+      }
+    },
+    "Keep as spoken": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come dettati"
+          }
+        }
+      }
+    },
+    "English numbers: point seven → 0.7; seven items → 7 items. Common idioms stay words.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In inglese, point seven diventa 0.7 e seven items diventa 7 items. Le espressioni idiomatiche restano in lettere."
+          }
+        }
+      }
+    },
+    "English number words use digits, including seven → 7, ten thirty → 10:30, twenty twenty five → 2025 and spoken phone numbers. Common idioms stay words.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrive in cifre i numeri dettati in inglese, inclusi orari, anni e numeri di telefono. Le espressioni idiomatiche restano in lettere."
+          }
+        }
+      }
+    },
+    "Keep numbers as the speech recognizer writes them. It may already use digits.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantiene i numeri come li trascrive il modello, anche se sono già in cifre."
+          }
+        }
+      }
+    },
+    "Updates install in place over Rhino's own signed feed, then the app relaunches.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino installa gli aggiornamenti tramite il proprio canale firmato e si riavvia."
+          }
+        }
+      }
+    },
+    "Teach it your punctuation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insegna a Rhino la tua punteggiatura"
+          }
+        }
+      }
+    },
+    "Keep the ones that look right": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni le regole che ti sembrano corrette"
+          }
+        }
+      }
+    },
+    "Read each sentence aloud, punctuation and all": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi ogni frase ad alta voce, compresa la punteggiatura"
+          }
+        }
+      }
+    },
+    "Listening. Press stop when you reach the end.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ascolto. Premi Ferma quando hai finito."
+          }
+        }
+      }
+    },
+    "Say the punctuation the way you normally would.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta la punteggiatura come fai di solito."
+          }
+        }
+      }
+    },
+    "Read this one": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi questa frase"
+          }
+        }
+      }
+    },
+    "Reading it back…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analisi della lettura…"
+          }
+        }
+      }
+    },
+    "Nothing to learn from that": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna regola da imparare"
+          }
+        }
+      }
+    },
+    "The punctuation came back already written, so there was nothing standing in for it. That usually means the model is doing it for you.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La punteggiatura era già presente nella trascrizione. Probabilmente il modello la inserisce già per te."
+          }
+        }
+      }
+    },
+    "Skip the rest": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta le altre frasi"
+          }
+        }
+      }
+    },
+    "Remove this trigger": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi questa scorciatoia"
+          }
+        }
+      }
+    },
+    "Add a trigger": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi scorciatoia"
+          }
+        }
+      }
+    },
+    "Add another": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un’altra"
+          }
+        }
+      }
+    },
+    "Clear trigger": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancella scorciatoia"
+          }
+        }
+      }
+    },
+    "Click to record": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic per registrare"
+          }
+        }
+      }
+    },
+    "key or modifier…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tasto o modificatore…"
+          }
+        }
+      }
+    },
+    "key combination…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "combinazione di tasti…"
+          }
+        }
+      }
+    },
+    "Add multiple words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi più parole"
+          }
+        }
+      }
+    },
+    "New word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova parola"
+          }
+        }
+      }
+    },
+    "Add word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi parola"
+          }
+        }
+      }
+    },
+    "Add a word or phrase to spell your way": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una parola o una frase da scrivere come preferisci"
+          }
+        }
+      }
+    },
+    "Correct spelling": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafia corretta"
+          }
+        }
+      }
+    },
+    "Rhino hears it as": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino trascrive"
+          }
+        }
+      }
+    },
+    "Remove this spelling": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi questa grafia"
+          }
+        }
+      }
+    },
+    "Another way it's heard": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altra trascrizione possibile"
+          }
+        }
+      }
+    },
+    "Spacing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spaziatura"
+          }
+        }
+      }
+    },
+    "Keep spaces": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni spazi"
+          }
+        }
+      }
+    },
+    "Opens": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura"
+          }
+        }
+      }
+    },
+    "Closes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiusura"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
+    "Close misspellings are fixed automatically. Add one here only if Rhino keeps getting it wrong.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le grafie simili vengono corrette automaticamente. Aggiungile solo se Rhino continua a sbagliare."
+          }
+        }
+      }
+    },
+    "Add how Rhino spells it now — sound-alike fixing is off in Settings → Output.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica come la scrive ora Rhino. La correzione per assonanza è disattivata in Impostazioni → Testo."
+          }
+        }
+      }
+    },
+    "Add how Rhino spells it now — short words and phrases need an exact match.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica come la scrive ora Rhino. Le parole brevi e le frasi richiedono una corrispondenza esatta."
+          }
+        }
+      }
+    },
+    "1  Paste": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1  Incolla"
+          }
+        }
+      }
+    },
+    "2  Review corrections": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2  Verifica correzioni"
+          }
+        }
+      }
+    },
+    "Paste words or phrases, one per line.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla parole o frasi, una per riga."
+          }
+        }
+      }
+    },
+    "You can also copy two columns from a spreadsheet: correct spelling, then how Rhino hears it. Leave out the column headings.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi anche copiare due colonne da un foglio di calcolo, prima la grafia corretta e poi la trascrizione di Rhino. Escludi le intestazioni."
+          }
+        }
+      }
+    },
+    "Words to add": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole da aggiungere"
+          }
+        }
+      }
+    },
+    "You’ll review how each word is corrected before saving.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrai verificare le correzioni prima di salvare."
+          }
+        }
+      }
+    },
+    "Add the spelling Rhino gets wrong if you know it. Otherwise, Rhino can try close sound-alikes for longer, single words.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se conosci la grafia errata di Rhino, aggiungila. In alternativa Rhino può riconoscere parole singole lunghe dal suono simile."
+          }
+        }
+      }
+    },
+    "Rhino hears it as (optional)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascrizione di Rhino (facoltativa)"
+          }
+        }
+      }
+    },
+    "Short names and phrases need a “hears it as” entry. Duplicates are skipped; existing corrections are kept.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per i nomi brevi e le frasi indica come li trascrive Rhino. I duplicati vengono ignorati e le correzioni esistenti restano invariate."
+          }
+        }
+      }
+    },
+    "Sound-alike fixing is off. Add how Rhino spells each new word now, or enable it in Settings → Output.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La correzione per assonanza è disattivata. Indica come Rhino trascrive le parole o attivala in Impostazioni → Testo."
+          }
+        }
+      }
+    },
+    "Optional mishearing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascrizione errata facoltativa"
+          }
+        }
+      }
+    },
+    "Already in your dictionary — existing corrections are kept.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già nel dizionario. Le correzioni esistenti restano invariate."
+          }
+        }
+      }
+    },
+    "Tries close sound-alikes. Add a mishearing if Rhino still gets it wrong.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova le assonanze. Se Rhino sbaglia ancora, aggiungi la grafia errata."
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro"
+          }
+        }
+      }
+    },
+    "Save words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva parole"
+          }
+        }
+      }
+    },
+    "Review words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica parole"
+          }
+        }
+      }
+    },
+    "Downloading": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download in corso"
+          }
+        }
+      }
+    },
+    "Show what's downloading": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra i download in corso"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        }
+      }
+    },
+    "Nothing downloading": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun download in corso"
+          }
+        }
+      }
+    },
+    "Snippets": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frasi rapide"
+          }
+        }
+      }
+    },
+    "Say a short phrase, get the full text. Dictate just \"my calendar link\" and Rhino types your link, exactly as you saved it here. Stored only on this Mac.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta una frase breve per inserire il testo completo. Ad esempio con “link al calendario” Rhino scrive il link esattamente come l’hai salvato qui. Rimane su questo Mac."
+          }
+        }
+      }
+    },
+    "No snippets yet.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ci sono ancora frasi rapide."
+          }
+        }
+      }
+    },
+    "Add snippet": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi frase rapida"
+          }
+        }
+      }
+    },
+    "New snippet": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuova frase rapida"
+          }
+        }
+      }
+    },
+    "When you say": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando dici"
+          }
+        }
+      }
+    },
+    "A snippet higher in the list already uses this phrase, so Rhino types that one instead.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’altra frase più in alto usa già queste parole. Rhino inserirà quella."
+          }
+        }
+      }
+    },
+    "Works when this phrase is the whole dictation. Capitals and punctuation don't matter.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona se detti solo questa frase. Maiuscole e punteggiatura non contano."
+          }
+        }
+      }
+    },
+    "Rhino types": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino scrive"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizio"
+          }
+        }
+      }
+    },
+    "Stats": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiche"
+          }
+        }
+      }
+    },
+    "NEW": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NUOVO"
+          }
+        }
+      }
+    },
+    "Warming up…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvio…"
+          }
+        }
+      }
+    },
+    "Send feedback": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia feedback"
+          }
+        }
+      }
+    },
+    "Whisper, on-device": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper, sul Mac"
+          }
+        }
+      }
+    },
+    "Speak, don't type": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parla invece di digitare"
+          }
+        }
+      }
+    },
+    "Everything stays on this Mac.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto rimane su questo Mac."
+          }
+        }
+      }
+    },
+    "No speech model installed": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun modello vocale installato"
+          }
+        }
+      }
+    },
+    "Dictation won't work until a model is downloaded to this Mac.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per dettare, scarica un modello su questo Mac."
+          }
+        }
+      }
+    },
+    "Get a model": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica un modello"
+          }
+        }
+      }
+    },
+    "Dictated words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole dettate"
+          }
+        }
+      }
+    },
+    "Time saved": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo risparmiato"
+          }
+        }
+      }
+    },
+    "Dictation time": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo di dettatura"
+          }
+        }
+      }
+    },
+    "Average speed": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità media"
+          }
+        }
+      }
+    },
+    "Dictate": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detta"
+          }
+        }
+      }
+    },
+    "anywhere, in any app": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ovunque, in qualsiasi app"
+          }
+        }
+      }
+    },
+    "Change the dictation model": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia modello di dettatura"
+          }
+        }
+      }
+    },
+    "AI cleanup is on": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulizia con l’IA attiva"
+          }
+        }
+      }
+    },
+    "Want lists and emails formatted for you?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuoi formattare elenchi ed email?"
+          }
+        }
+      }
+    },
+    "Lists and emails you dictate will come out laid out.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino formatterà gli elenchi e le email che detti."
+          }
+        }
+      }
+    },
+    "Rhino can do it on this Mac. One-time 1 GB download; your words never leave.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino può farlo su questo Mac. Basta scaricare 1 GB una volta e le tue parole restano sul Mac."
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        }
+      }
+    },
+    "Your names and jargon, spelled right every time. Add the correct spelling and Rhino fixes close misspellings of it; add how it's misheard for anything it still misses. Stored only on this Mac.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomi e termini tecnici scritti come vuoi tu. Aggiungi la grafia corretta e Rhino correggerà le grafie simili. Per gli errori che restano indica come li trascrive. Tutto rimane sul Mac."
+          }
+        }
+      }
+    },
+    "Rhino needs Microphone access to hear you.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino ha bisogno di accedere al microfono per sentirti."
+          }
+        }
+      }
+    },
+    "Rhino needs Accessibility to paste text into other apps. Already on? The grant went stale — remove Rhino from the list and re-add it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino richiede l’accesso ad Accessibilità per incollare nelle altre app. Se è già attivo, rimuovi Rhino dall’elenco e aggiungilo di nuovo."
+          }
+        }
+      }
+    },
+    "Rhino needs Microphone and Accessibility permissions.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino richiede le autorizzazioni per Microfono e Accessibilità."
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Impostazioni di Sistema"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ieri"
+          }
+        }
+      }
+    },
+    "All apps": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le app"
+          }
+        }
+      }
+    },
+    "Drop audio or MP4 file here to transcribe": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina qui un file audio o MP4 da trascrivere"
+          }
+        }
+      }
+    },
+    "Starting transcription...": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvio della trascrizione…"
+          }
+        }
+      }
+    },
+    "Fix a misspelled word — teaches your dictionary": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correggi una parola e aggiungila al dizionario"
+          }
+        }
+      }
+    },
+    "Regenerate (current model)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascrivi di nuovo (modello attuale)"
+          }
+        }
+      }
+    },
+    "Current model": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello attuale"
+          }
+        }
+      }
+    },
+    "Regenerate with a specific model": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascrivi di nuovo con un altro modello"
+          }
+        }
+      }
+    },
+    "See your stats →": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi le statistiche →"
+          }
+        }
+      }
+    },
+    "Open Stats": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri le statistiche"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recenti"
+          }
+        }
+      }
+    },
+    "All history →": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutta la cronologia →"
+          }
+        }
+      }
+    },
+    "Your dictations will show up here.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue dettature appariranno qui."
+          }
+        }
+      }
+    },
+    "Range": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo"
+          }
+        }
+      }
+    },
+    "Share this range's Wrapped as an image (stats only, no transcripts)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi il riepilogo come immagine, solo con le statistiche e senza trascrizioni"
+          }
+        }
+      }
+    },
+    "Words dictated": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole dettate"
+          }
+        }
+      }
+    },
+    "Where you talk": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dove detti"
+          }
+        }
+      }
+    },
+    "No dictations in this range yet.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna dettatura in questo periodo."
+          }
+        }
+      }
+    },
+    "No app info yet.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna informazione sulle app."
+          }
+        }
+      }
+    },
+    "Streak": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie"
+          }
+        }
+      }
+    },
+    "1 day now": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 giorno consecutivo"
+          }
+        }
+      }
+    },
+    "updates after every dictation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "si aggiorna dopo ogni dettatura"
+          }
+        }
+      }
+    },
+    "● Active · %@%@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "● Attivo · %1$@%2$@"
+          }
+        }
+      }
+    },
+    "Following the system input%@ — switch headsets and it follows": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa l’ingresso di sistema%@ e si adatta quando cambi cuffie"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione %@"
+          }
+        }
+      }
+    },
+    "What's new in %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità di %@"
+          }
+        }
+      }
+    },
+    "What's new in v%@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità della versione %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld di %2$lld"
+          }
+        }
+      }
+    },
+    "Add %lld rules": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi regole (%lld)"
+          }
+        }
+      }
+    },
+    "Auto-detect": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rilevamento automatico"
+          }
+        }
+      }
+    },
+    "optional": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "facoltativo"
+          }
+        }
+      }
+    },
+    "e.g. Klaviyo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ad es. Klaviyo"
+          }
+        }
+      }
+    },
+    "e.g. clavio": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ad es. clavio"
+          }
+        }
+      }
+    },
+    "e.g. my calendar link": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ad es. link al calendario"
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "Debug": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debug"
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuti"
+          }
+        }
+      }
+    },
+    "Install Update…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa aggiornamento…"
+          }
+        }
+      }
+    },
+    "Open Window": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri finestra"
+          }
+        }
+      }
+    },
+    "Dictionary…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizionario…"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni…"
+          }
+        }
+      }
+    },
+    "Send Feedback…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia feedback…"
+          }
+        }
+      }
+    },
+    "Share Rhino with friends…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi Rhino con gli amici…"
+          }
+        }
+      }
+    },
+    "Get Rhino Unlimited for free…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni Rhino Unlimited gratis…"
+          }
+        }
+      }
+    },
+    "Enter unlock code…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci codice di sblocco…"
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settimana"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese"
+          }
+        }
+      }
+    },
+    "Year": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anno"
+          }
+        }
+      }
+    },
+    "All time": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre"
+          }
+        }
+      }
+    },
+    "words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parole"
+          }
+        }
+      }
+    },
+    "Words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole"
+          }
+        }
+      }
+    },
+    "Dictations": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettature"
+          }
+        }
+      }
+    },
+    "Speed": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità"
+          }
+        }
+      }
+    },
+    "wpm": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parole/min"
+          }
+        }
+      }
+    },
+    "hrs": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ore"
+          }
+        }
+      }
+    },
+    "%@ words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ parole"
+          }
+        }
+      }
+    },
+    "%lld days now": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld giorni consecutivi"
+          }
+        }
+      }
+    },
+    "best %lld · last %lld weeks": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "record di %1$lld · ultime %2$lld settimane"
+          }
+        }
+      }
+    },
+    "No dictations in this range yet. Hold %@ and say something.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna dettatura in questo periodo. Tieni premuto %@ e inizia a parlare."
+          }
+        }
+      }
+    },
+    "%@ dictation · stored only on this Mac": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dettatura · solo su questo Mac"
+          }
+        }
+      }
+    },
+    "%@ dictations · stored only on this Mac": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dettature · solo su questo Mac"
+          }
+        }
+      }
+    },
+    "This week: %@ word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa settimana, %@ parola"
+          }
+        }
+      }
+    },
+    "This week: %@ words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa settimana, %@ parole"
+          }
+        }
+      }
+    },
+    ", same as last week": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", come la scorsa settimana"
+          }
+        }
+      }
+    },
+    ", up %lld%%": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", +%lld%%"
+          }
+        }
+      }
+    },
+    ", down %lld%%": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", −%lld%%"
+          }
+        }
+      }
+    },
+    "%lld-day streak": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie di %lld giorni"
+          }
+        }
+      }
+    },
+    "most in %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "più dettature in %@"
+          }
+        }
+      }
+    },
+    "your word this week: “%@”": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parola della settimana “%@”"
+          }
+        }
+      }
+    },
+    "No dictations in the last 7 days yet": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna dettatura negli ultimi 7 giorni"
+          }
+        }
+      }
+    },
+    "Hold %@ in any app, speak, release": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In qualsiasi app tieni premuto %@, parla e rilascia"
+          }
+        }
+      }
+    },
+    "Replaces “%@” with “%@”.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisce “%1$@” con “%2$@”."
+          }
+        }
+      }
+    },
+    "%lld ready": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronte per il salvataggio (%lld)"
+          }
+        }
+      }
+    },
+    "%lld need a correction": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da correggere (%lld)"
+          }
+        }
+      }
+    },
+    "Add %lld words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi parole (%lld)"
+          }
+        }
+      }
+    },
+    "Add one word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una parola"
+          }
+        }
+      }
+    },
+    "One needs a correction": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una parola da correggere"
+          }
+        }
+      }
+    },
+    "Thank you to Paul Stamatiou and Ross Di for all the feedback.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grazie a Paul Stamatiou e Ross Di per tutti i suggerimenti."
+          }
+        }
+      }
+    },
+    "About Rhino": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informazioni su Rhino"
+          }
+        }
+      }
+    },
+    "Send Feedback": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia feedback"
+          }
+        }
+      }
+    },
+    "Paste error: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errore durante l’inserimento di %@"
+          }
+        }
+      }
+    },
+    "Rhino hears %@ as": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhino trascrive %@ come"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferma"
+          }
+        }
+      }
+    },
+    "he said %@ yes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ha detto %@ sì"
+          }
+        }
+      }
+    },
+    "yes %@ he said": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sì %@ ha detto"
+          }
+        }
+      }
+    },
+    "yes %@ no": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sì %@ no"
+          }
+        }
+      }
+    },
+    "Paste at least one word.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla almeno una parola."
+          }
+        }
+      }
+    },
+    "Line %lld has more than two columns. Paste the correct spelling, then how Rhino hears it.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La riga %lld contiene più di due colonne. Incolla la grafia corretta seguita dalla trascrizione di Rhino."
+          }
+        }
+      }
+    },
+    "Line %lld needs a correct spelling in the first column.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci la grafia corretta nella prima colonna della riga %lld."
+          }
+        }
+      }
+    },
+    "Enter the correct spelling.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci la grafia corretta."
+          }
+        }
+      }
+    },
+    "“%@” already corrects to “%@”. Use a different mishearing.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” viene già corretto in “%2$@”. Usa un’altra grafia errata."
+          }
+        }
+      }
+    },
+    "Add how Rhino spells this now — short words and phrases need an exact match.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica come lo trascrive Rhino. Le parole brevi e le frasi richiedono una corrispondenza esatta."
+          }
+        }
+      }
+    },
+    "Add how Rhino spells this now — sound-alike fixing is off in Settings → Output.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica come lo trascrive Rhino. La correzione per assonanza è disattivata in Impostazioni → Testo."
+          }
+        }
+      }
+    },
+    "Added 1 word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una parola aggiunta"
+          }
+        }
+      }
+    },
+    "Added %lld words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole aggiunte (%lld)"
+          }
+        }
+      }
+    },
+    "Updated 1 word": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una parola aggiornata"
+          }
+        }
+      }
+    },
+    "Updated %lld words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole aggiornate (%lld)"
+          }
+        }
+      }
+    },
+    "Skipped 1 duplicate": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un duplicato ignorato"
+          }
+        }
+      }
+    },
+    "Skipped %lld duplicates": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicati ignorati (%lld)"
+          }
+        }
+      }
+    },
+    "Share %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi %@"
+          }
+        }
+      }
+    },
+    "Words dictated per %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole dettate per %@"
+          }
+        }
+      }
+    },
+    "%@: %@ words": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ parole"
+          }
+        }
+      }
+    },
+    "Days with dictation over the last %lld weeks": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorni con dettature nelle ultime %lld settimane"
+          }
+        }
+      }
+    },
+    "^[%lld word](inflect: true)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "^[%lld parola](inflect: true)"
+          }
+        }
+      }
+    },
+    "Local fallback — the remote server was unreachable": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello locale di riserva, server remoto non raggiungibile"
+          }
+        }
+      }
+    },
+    "this week": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "questa settimana"
+          }
+        }
+      }
+    },
+    "all time": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tutto il periodo"
+          }
+        }
+      }
+    },
+    "last week": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la scorsa settimana"
+          }
+        }
+      }
+    },
+    "last month": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "il mese scorso"
+          }
+        }
+      }
+    },
+    "Your week Wrapped": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riepilogo della settimana"
+          }
+        }
+      }
+    },
+    "Your all-time Wrapped": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riepilogo generale"
+          }
+        }
+      }
+    },
+    "Your %@ Wrapped": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riepilogo di %@"
+          }
+        }
+      }
+    },
+    "by month": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per mese"
+          }
+        }
+      }
+    },
+    "none %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nessun dato per %@"
+          }
+        }
+      }
+    },
+    "since %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dal %@"
+          }
+        }
+      }
+    },
+    "no dictations yet": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nessuna dettatura"
+          }
+        }
+      }
+    },
+    "keep talking": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "continua a dettare"
+          }
+        }
+      }
+    },
+    "on 1 day": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in un giorno"
+          }
+        }
+      }
+    },
+    "on %@ days": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %@ giorni"
+          }
+        }
+      }
+    },
+    "≈ %@ workday": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ giornata di lavoro"
+          }
+        }
+      }
+    },
+    "≈ %@ workdays": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ giornate di lavoro"
+          }
+        }
+      }
+    },
+    "%@× your typing": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@× la velocità di scrittura"
+          }
+        }
+      }
+    },
+    "new %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "novità %@"
+          }
+        }
+      }
+    },
+    "same as %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "come %@"
+          }
+        }
+      }
+    },
+    "Lists, paragraphs and spoken punctuation in English and Italian, without rewriting. Try “open quote” and “close quote”.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formatta elenchi, paragrafi e punteggiatura dettata in italiano e inglese senza riscrivere il testo. Prova “apri virgolette” e “chiudi virgolette”."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

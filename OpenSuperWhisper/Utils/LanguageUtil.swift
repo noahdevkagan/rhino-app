@@ -20,6 +20,13 @@ class LanguageUtil {
         return names
     }()
 
+    /// UI labels follow the app's language. Keep displayName in English for model prompts.
+    static func interfaceName(for code: String) -> String {
+        if code == "auto" { return String(localized: "Auto-detect") }
+        let locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        return locale.localizedString(forLanguageCode: code) ?? displayName(for: code)
+    }
+
     /// Whisper's own names are lowercase and occasionally terse, so ours win where we have one.
     static func displayName(for code: String) -> String {
         curatedNames[code] ?? whisperName(for: code) ?? code

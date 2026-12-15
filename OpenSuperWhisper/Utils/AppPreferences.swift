@@ -434,6 +434,19 @@ final class AppPreferences {
     @UserDefault(key: "aiPostProcessingEnabled", defaultValue: true)
     var aiPostProcessingEnabled: Bool
 
+    // Keep the original Boolean for upgrades, CLI suites, and download gating.
+    // A previous opt-out stays verbatim until the user chooses format only.
+    @UserDefault(key: "formatOnlyEnabled", defaultValue: false)
+    private var formatOnlyEnabled: Bool
+
+    var cleanupMode: CleanupMode {
+        get { aiPostProcessingEnabled ? .ai : (formatOnlyEnabled ? .formatOnly : .verbatim) }
+        set {
+            aiPostProcessingEnabled = newValue == .ai
+            formatOnlyEnabled = newValue == .formatOnly
+        }
+    }
+
     /// `CleanupOffer` bookkeeping: dictations counted toward the offer, whether the
     /// offer has been earned, and whether the person waved it away.
     @UserDefault(key: "cleanupOfferDictations", defaultValue: 0)

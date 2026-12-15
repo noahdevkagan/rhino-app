@@ -221,7 +221,7 @@ struct TriggerRecorderField: View {
         }
     }
 
-    private var placeholder: String {
+    private var placeholder: LocalizedStringKey {
         allowsModifier ? "key or modifier…" : "key combination…"
     }
 
@@ -357,7 +357,7 @@ private struct TriggerCap: View {
     let label: String
 
     var body: some View {
-        Text(label)
+        Text(LocalizedStringKey(label))
             .scaledFont(size: 11.5, weight: .semibold)
             .foregroundColor(STheme.textBright)
             .lineLimit(1)

@@ -7,6 +7,20 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### 2026-12-15 — Long dictations and Italian output (dubai)
+
+Whisper now uses internal timestamps across 30-second windows. The standalone
+`bash tests/asr/long-italian.sh` check recovered every missing phrase at both
+offsets with Large v3 Turbo. One substitution remains in each (mappa → matta).
+Settings → Output → Text cleanup now offers Verbatim, Format only and Clean up
+with AI. Existing AI opt-outs stay verbatim. Format only supports English and
+Italian. Italian Settings, search and punctuation practice are localized.
+
+Verified five native Settings panels in Italian and all seven gate suites.
+XCTest reported 932 passed, 8 skipped and no failures.
+Latency was 814 ms median during another build, then 656 ms in isolation.
+Still to hand-test with real speech in Claude and WhatsApp. No release cut.
+
 ### 2026-12-14 — Implement four audit fixes (bucharest)
 
 Implemented the first four recommendations from the [0.1.57 audit](docs/performance-audit-2026-12-14.md).

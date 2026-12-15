@@ -112,7 +112,7 @@ struct SnippetsEditor: View {
             if editing == snippet.id { close() } else { close(); editing = snippet.id }
         } label: {
             HStack(spacing: 8) {
-                Text(trigger.isEmpty ? "New snippet" : trigger)
+                Text(trigger.isEmpty ? String(localized: "New snippet") : trigger)
                     .scaledFont(size: 12.5, weight: .medium)
                     .foregroundColor(trigger.isEmpty ? STheme.hint : STheme.textBright)
                     .lineLimit(1)
@@ -225,7 +225,7 @@ private struct SnippetRowEditor: View {
         }
     }
 
-    private func sectionTitle(_ text: String) -> some View {
+    private func sectionTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .scaledFont(size: 9, weight: .bold)
             .tracking(0.6)

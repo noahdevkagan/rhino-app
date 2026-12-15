@@ -206,8 +206,10 @@ final class DictationPipeline: ObservableObject {
                 // mark inside cleanup; insertion must then keep it even where it would drop an
                 // engine-added one (ContextCasing).
                 let prefs = AppPreferences.shared
-                spokenTrailingMark = prefs.aiPostProcessingEnabled && prefs.smartFormattingEnabled
-                    && ContextCasing.endsWithSpokenMark(text)
+                let formatting = prefs.cleanupMode == .formatOnly
+                    || (prefs.aiPostProcessingEnabled && prefs.smartFormattingEnabled)
+                spokenTrailingMark = formatting && ContextCasing.endsWithSpokenMark(
+                    text, language: prefs.whisperLanguage)
                 if let cleanupOverride {
                     text = await cleanupOverride(text)
                 } else {

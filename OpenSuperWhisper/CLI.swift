@@ -119,9 +119,9 @@ enum CLI {
                     .split(separator: "\n", omittingEmptySubsequences: true)
                     .map(String.init)
                 Task { @MainActor in
-                    if !AppPreferences.shared.aiPostProcessingEnabled {
+                    if AppPreferences.shared.cleanupMode == .verbatim {
                         warn("note: LLM cleanup is off in settings — text passes through unchanged")
-                    } else if !BuiltInLlamaBackend.shared.isReady {
+                    } else if AppPreferences.shared.cleanupMode == .ai && !BuiltInLlamaBackend.shared.isReady {
                         warn("note: built-in model not downloaded — text passes through unchanged")
                     }
                     var rows: [[String: Any]] = []
@@ -151,9 +151,9 @@ enum CLI {
                 repeats = max(1, n)
             }
             Task { @MainActor in
-                if !AppPreferences.shared.aiPostProcessingEnabled {
+                if AppPreferences.shared.cleanupMode == .verbatim {
                     warn("note: LLM cleanup is off in settings — text passes through unchanged")
-                } else if !BuiltInLlamaBackend.shared.isReady {
+                } else if AppPreferences.shared.cleanupMode == .ai && !BuiltInLlamaBackend.shared.isReady {
                     warn("note: built-in model not downloaded — text passes through unchanged")
                 }
                 var result = ""

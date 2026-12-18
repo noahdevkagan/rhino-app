@@ -2744,3 +2744,7 @@ Use catalog entries for Italian Settings, including text passed through helper
 views. Localize tab names before searching them. Keep language names for the
 model prompt independent of UI labels. Punctuation practice follows the
 dictation language, which may differ from the interface language.
+
+## 2026-12-18 — Purchase code goes first in the PayPal item name; paywall links lost codes to /thanks
+
+PayPal buyers kept emailing for their unlock code (Paolo, Ryan, Frank, Nov-Dec 2026). The code was only shown on rhinovoice.app/thanks, and PayPal's buyer receipt cuts the item name off after about 20 characters ("Rhino for Mac - get..."), so the "get your unlock code at rhinovoice.app/thanks" hint never reached them. Two changes: (1) `item_name` is now "RHINO-33MY-Q56S is your Rhino for Mac unlock code", code first so it survives the truncation and every receipt carries it; (2) the paywall gets a "Bought it but lost your code? Get it here" link under the code field that opens /thanks (code plus one-click unlock), which also covers past buyers whose receipts don't change. This reverses the 2026-10 note that kept `item_name` starting with "Rhino for Mac" for reconciliation: support load outweighs that, and the name still contains "Rhino for Mac". Not a new leak: the code was already in /thanks' public HTML. Panel height 380 → 400 for the extra line. Per-buyer codes emailed on payment were considered and deferred until code sharing is a real problem.

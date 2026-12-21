@@ -2,7 +2,7 @@
 
 **The worst problems are in the text rules that run after recognition.** On default settings they delete correctly heard words and turn plain phrases into wrong numbers. Fix those first, then two recording bugs that can lose or stall a dictation.
 
-**Update, same day:** findings 1, 2 and 8 are now fixed on this branch, with tests. "Late Edo period" is covered too. The text below describes the original code.
+**Update, same day:** findings 1, 2, 3, 5 and 8 are now fixed on this branch, with tests. The recording fixes (3 and 5) still need a hand test on a Mac. "Late Edo period" is covered too. The text below describes the original code.
 
 ## How this was checked
 

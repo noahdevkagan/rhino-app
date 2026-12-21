@@ -384,8 +384,14 @@ final class AppPreferences {
     @UserDefault(key: "removeFillerWords", defaultValue: false)
     var removeFillerWords: Bool
 
+    /// "uh huh" precedes "uh" so it goes as a whole. "mm" after a number is millimetres, and
+    /// all-caps "ER" is the emergency room. A trailing hyphen is another word ("uh-oh").
+    static let defaultFillerWordsPattern =
+        "\\b(uh[ -]huh|um|uh|(?-i:er|Er)|ah|hmm"
+        + "|(?<!\\d\\s)(?<!\\b" + NumberCompaction.numberWord + "\\s)mm)\\b(?!-),?\\s*"
+
     /// User-editable, case-insensitive regex matching the filler words to remove.
-    @UserDefault(key: "fillerWordsPattern", defaultValue: "\\b(um|uh|uh huh|er|ah|hmm|mm)\\b,?\\s*")
+    @UserDefault(key: "fillerWordsPattern", defaultValue: AppPreferences.defaultFillerWordsPattern)
     var fillerWordsPattern: String
 
     /// Removes the configured filler words (when enabled) and tidies leftover whitespace.

@@ -7,6 +7,12 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### 2026-12-21 — Audit and text-rule fixes (branch claude/dazzling-wozniak-40nxck)
+
+[Audit](docs/performance-audit-2026-12-21.md): findings 1, 2 and 8 are fixed with tests (decisions.md 2026-12-21).
+Written on Linux; Build Check is the first full Mac test. No PR, no release.
+Outstanding, in order: lost and stuck recordings (3, 5), short-text cleanup check (6), dictionary caching (7), imports blocking dictation (4).
+
 ### 2026-12-15 — Long dictations and Italian output (dubai)
 
 Whisper now uses internal timestamps across 30-second windows. The standalone

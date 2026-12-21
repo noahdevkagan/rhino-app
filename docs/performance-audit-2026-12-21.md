@@ -2,6 +2,8 @@
 
 **The worst problems are in the text rules that run after recognition.** On default settings they delete correctly heard words and turn plain phrases into wrong numbers. Fix those first, then two recording bugs that can lose or stall a dictation.
 
+**Update, same day:** findings 1, 2 and 8 are now fixed on this branch, with tests. "Late Edo period" is covered too. The text below describes the original code.
+
 ## How this was checked
 
 Reviewed at `c908635`, in a Linux container. Rhino could not be built or launched there, and no speech or cleanup model was run.

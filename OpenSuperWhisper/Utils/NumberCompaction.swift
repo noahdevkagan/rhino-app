@@ -83,9 +83,14 @@ enum NumberCompaction {
             // first. Never convert the tail of a dotted/version-like sequence.
             guard before.range(of: "(?:" + numberWord + "|[0-9])[ \\t-]+$",
                                options: [.regularExpression, .caseInsensitive]) == nil else { return groups[0] }
-            // An unsupported continuation is not a smaller valid decimal.
-            guard after.range(of: "^[ \\t-]+(?:" + numberWord + "|point)\\b",
-                              options: [.regularExpression, .caseInsensitive]) == nil else { return groups[0] }
+            // An unsupported continuation is not a smaller valid decimal. A lone magnitude is
+            // the usual way to say a large figure: "three point five million" → "3.5 million".
+            guard matches("^[ \\t-]+(?:" + numberWord + "|point)\\b", after) == false
+                    || matches("^[ \\t]+(?:thousand|million|billion)\\b(?![ \\t-]+(?:and[ \\t-]+)?"
+                               + numberWord + "\\b)", after) else { return groups[0] }
+            if isAtOnePoint(integer: groups[2], fraction: groups[3], before: before, after: after) {
+                return groups[0]
+            }
             // Without a leading number, "point" is usually the noun: "at that point two
             // people left", "my point two". Only a bare "point" in number position decimalizes.
             if groups[2].isEmpty, groups[1].isEmpty, isNounPoint(before: before, fraction: groups[3], after: after) {
@@ -111,7 +116,30 @@ enum NumberCompaction {
     private static let nounPointModifiers = "the|that|this|which|what|whose|a|an|some|any|every|each|no|my|your|his|her|its|our|their|good|great|fair|valid|main|key|turning|breaking|boiling|starting|sore|high|low|end|same|different|other|another|whole|focal|vantage|entry|exit|data|talking|selling|pressure|pain|price|bullet|match|set|game|power|one"
     private static let countNounsAfterPoint = "people|persons|things|items|ways|reasons|options|questions|ideas|guys|kids|men|women|teams|customers|users"
 
+    private static func matches(_ pattern: String, _ text: String) -> Bool {
+        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// Words that can follow "at one point two" when it is a value: a unit, or the next part
+    /// of the sentence ("trading at one point two today", "at one point five and rising").
+    private static let afterValueWords = "percent|percentage|basis|x|times|thousand|million|billion|trillion|dollars?|bucks|cents|euros?|pounds?|degrees|seconds|minutes|hours|miles|meters|metres|kilometers|kilometres|kilos|kilograms|grams|inches|feet|volts|amps|watts|gigahertz|megahertz|per|and|or|but|to|in|on|for|with|from|versus|right|now|today|yesterday|currently|instead"
+
+    /// "At one point two people left" is a moment and a count, not 1.2 people.
+    private static func isAtOnePoint(integer: String, fraction: String,
+                                     before: String, after: String) -> Bool {
+        guard ["one", "1"].contains(integer.lowercased()),
+              !fraction.contains(where: { $0.isWhitespace || $0 == "-" }),
+              matches("\\bat[ \\t]+$", before), matches("^[ \\t]+[a-z]", after) else { return false }
+        // Opening a sentence, "at one point two million people joined" is the moment too.
+        if matches("(?:^|[.!?\\n])[ \\t]*at[ \\t]+$", before),
+           matches("^[ \\t]+(?:thousand|million|billion)\\b", after) { return true }
+        return !matches("^[ \\t]+(?:" + afterValueWords + ")\\b", after)
+    }
+
     private static func isNounPoint(before: String, fraction: String, after: String) -> Bool {
+        // A label opening a clause: "Point one is price, and point two is quality."
+        if matches("(?:^|[.!?,;:\\n]|\\band)[ \\t]*$", before),
+           matches("^(?::|[ \\t]+(?:is|was)\\b)", after) { return true }
         if before.range(of: "\\b(?:" + nounPointModifiers + ")[ \\t]+$",
                         options: [.regularExpression, .caseInsensitive]) != nil { return true }
         // "point two people": a single digit followed by a count noun is a count, not 0.2.

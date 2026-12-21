@@ -10,7 +10,7 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 ### 2026-12-21 — Audit and text-rule fixes (branch claude/dazzling-wozniak-40nxck)
 
 [Audit](docs/performance-audit-2026-12-21.md): findings 1, 2 and 8 are fixed with tests (decisions.md 2026-12-21).
-Written on Linux; Build Check is the first full Mac test. No PR, no release.
+Written on Linux; Build Check builds and unit-tests it but skips the asr and latency suites, so run `./Scripts/push-gate.sh` on a Mac before release. No PR, no release.
 Findings 3 and 5 are coded too: a take macOS ended early is measured from its file, and a trigger released while the
 event tap was off is noticed when it returns. Hand-test in Rhino Dev: unplug a USB mic mid-take, then stop (the words
 before it should land); then ordinary Fn holds, taps and double-tap lock.

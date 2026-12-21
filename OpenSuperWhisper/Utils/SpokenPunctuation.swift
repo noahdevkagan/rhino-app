@@ -70,7 +70,9 @@ enum SpokenPunctuation {
             let key = word.lowercased().replacingOccurrences(of: "-", with: "")
 
             guard let command = commands[key],
-                  qualifies(command, key: key, pre: pre, post: post, prefix: prefix, rest: rest) else {
+                  // Only nearby words matter; scanning the whole text per command is quadratic.
+                  qualifies(command, key: key, pre: pre, post: post,
+                            prefix: String(prefix.suffix(200)), rest: String(rest.prefix(200))) else {
                 let wordRange = m.range(at: 2)
                 searchStart = wordRange.location + wordRange.length
                 continue

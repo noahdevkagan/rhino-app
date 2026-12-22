@@ -3,6 +3,16 @@
 User-facing notes, newest first. A release tag `vX.Y.Z` cannot be pushed
 without a `## X.Y.Z` section here (enforced by scripts/githooks/pre-push).
 
+## 0.1.59 — 2026-12-22
+
+- "Press Esc to cancel" is no longer cut off in the recording bubble.
+- Rhino no longer deletes real words like "period" in "two-year period" or "colon" in "stomach, colon, and liver".
+- Numbers are more accurate: "at one point two people left" stays as words, and "one point five million" becomes 1.5 million.
+- Removing filler words no longer deletes the "mm" in measurements like 5 mm.
+- If macOS ends a recording early, for example when a mic is unplugged, what you said before that is kept.
+- Fixed a case where a recording could keep going after you let go of your shortcut.
+- Bought Rhino but lost your unlock code? The unlock screen now links to it.
+
 ## 0.1.58 — 2026-12-15
 
 - Long dictations with Whisper no longer drop phrases past the 30-second mark.

@@ -9,6 +9,19 @@ export const metadata: Metadata = {
 
 const releases = [
   {
+    version: "0.1.59",
+    date: "December 22, 2026",
+    changes: [
+      "\"Press Esc to cancel\" is no longer cut off in the recording bubble.",
+      "Rhino no longer deletes real words like \"period\" in \"two-year period\" or \"colon\" in \"stomach, colon, and liver\".",
+      "Numbers are more accurate: \"at one point two people left\" stays as words, and \"one point five million\" becomes 1.5 million.",
+      "Removing filler words no longer deletes the \"mm\" in measurements like 5 mm.",
+      "If macOS ends a recording early, for example when a mic is unplugged, what you said before that is kept.",
+      "Fixed a case where a recording could keep going after you let go of your shortcut.",
+      "Bought Rhino but lost your unlock code? The unlock screen now links to it.",
+    ],
+  },
+  {
     version: "0.1.58",
     date: "December 15, 2026",
     changes: [

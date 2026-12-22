@@ -693,7 +693,9 @@ struct IndicatorWindow: View {
         .frame(width: bubbleWidth, alignment: isNotchMode ? .center : .leading)
         // This must wrap the flexible minHeight frame too: otherwise it accepts the old
         // panel height while the multiline caption draws outside it, hiding its real size.
-        .fixedSize(horizontal: false, vertical: true)
+        // Same for minWidth when hugging: it accepted the compact panel's width, so the panel
+        // never grew and "Press Esc to cancel" was cut off at both ends.
+        .fixedSize(horizontal: bubbleWidth == nil, vertical: true)
         .background {
             if isNotchMode {
                 rect

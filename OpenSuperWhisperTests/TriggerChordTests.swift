@@ -259,6 +259,17 @@ final class TriggerChordTests: XCTestCase {
     }
 
     /// Synthetic events with only the generic flag still read as held.
+    func testMissedReleaseNeedsBothSourcesToSayUp() {
+        let right = ModifierKey.rightCommand
+        XCTAssertTrue(ModifierKeyMonitor.missedRelease(of: .fn, flags: [], keyIsDown: false))
+        XCTAssertTrue(ModifierKeyMonitor.missedRelease(
+            of: right, flags: flags(.maskCommand, device: 0x08), keyIsDown: false), "only left ⌘ is down")
+        XCTAssertFalse(ModifierKeyMonitor.missedRelease(of: .fn, flags: .maskSecondaryFn, keyIsDown: false))
+        XCTAssertFalse(ModifierKeyMonitor.missedRelease(of: .fn, flags: [], keyIsDown: true))
+        XCTAssertFalse(ModifierKeyMonitor.missedRelease(
+            of: right, flags: flags(.maskCommand, device: 0x10), keyIsDown: false))
+    }
+
     func testGenericFlagWithoutDeviceBitsCountsAsHeld() {
         XCTAssertTrue(ModifierKey.rightCommand.isHeld(in: .maskCommand))
         XCTAssertTrue(ModifierKey.fn.isHeld(in: .maskSecondaryFn))

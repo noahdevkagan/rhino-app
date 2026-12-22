@@ -7,6 +7,16 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### 2026-12-21 — Audit and text-rule fixes (branch claude/dazzling-wozniak-40nxck)
+
+[Audit](docs/performance-audit-2026-12-21.md): findings 1, 2 and 8 are fixed with tests (decisions.md 2026-12-21).
+Written on Linux; Build Check builds and unit-tests it but skips the asr and latency suites, so run `./Scripts/push-gate.sh` on a Mac before release. No PR, no release.
+Findings 3 and 5 are coded too: a take macOS ended early is measured from its file, and a trigger released while the
+event tap was off is noticed when it returns. Hand-test in Rhino Dev: unplug a USB mic mid-take, then stop (the words
+before it should land); then ordinary Fn holds, taps and double-tap lock.
+Known gap: the bubble still says Recording after macOS ends a take, so words after that point are lost.
+Outstanding, in order: short-text cleanup check (6), dictionary caching (7), imports blocking dictation (4).
+
 ### 2026-12-15 — Long dictations and Italian output (dubai)
 
 Whisper now uses internal timestamps across 30-second windows. The standalone

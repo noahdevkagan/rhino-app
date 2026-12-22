@@ -299,4 +299,44 @@ final class NumberCompactionTests: XCTestCase {
                        "a 25,000,000 dollar house")
         XCTAssertEqual(NumberCompaction.apply("one million views"), "1,000,000 views")
     }
+
+    /// 2026-12-21 audit: "At one point two people left" came out "At 1.2 people left".
+    func testAtOnePointIsAMomentUnlessAValueFollows() {
+        for style in [NumberFormattingStyle.smart, .digits] {
+            for input in ["At one point two people left the room.",
+                          "At one point three customers asked for refunds.",
+                          "and at one point five of us were on the call",
+                          "At one point two million people had joined."] {
+                XCTAssertFalse(NumberCompaction.apply(input, style: style).contains("1."), input)
+            }
+            let cases = ["it grew at one point five percent": "it grew at 1.5%",
+                         "it is trading at one point two.": "it is trading at 1.2.",
+                         "it is trading at one point two today": "it is trading at 1.2 today",
+                         "it settled at one point two five yesterday": "it settled at 1.25 yesterday",
+                         "valued at one point two million": "valued at 1.2 million"]
+            for (input, expected) in cases {
+                XCTAssertEqual(NumberCompaction.apply(input, style: style), expected, input)
+            }
+        }
+        XCTAssertEqual(NumberCompaction.apply("At one point two people left the room."),
+                       "At one point two people left the room.")
+    }
+
+    func testPointLabelsStayWords() {
+        for input in ["Point one is price. Point two is quality.",
+                      "My first point is price, and point two is quality."] {
+            XCTAssertEqual(NumberCompaction.apply(input), input, input)
+        }
+        XCTAssertEqual(NumberCompaction.apply("the odds are point two, point five"),
+                       "the odds are 0.2, 0.5")
+    }
+
+    func testDecimalMagnitudes() {
+        let cases = ["The price is one point five million.": "The price is 1.5 million.",
+                     "from two million to three point five million": "from 2,000,000 to 3.5 million"]
+        for (input, expected) in cases {
+            XCTAssertEqual(NumberCompaction.apply(input), expected, input)
+        }
+        XCTAssertFalse(NumberCompaction.apply("one point five million two hundred").contains("1.5"))
+    }
 }

@@ -110,3 +110,7 @@ gate before anything publishes.
 - The privacy constraint is enforced socially for now: grep for new remote
   endpoints before merging anything. The hygiene gate (Phase 1) will make
   it mechanical.
+
+## Principles and verify
+
+Product principles live in `PRODUCT.md`; read it before a product or UI change, and say so first if a request conflicts with it. Before calling any change done, run the `verify` skill (`.claude/skills/verify/SKILL.md`).

@@ -19,7 +19,7 @@ const content: ComparisonContent = {
     { label: "Free tier", rhino: "Yes, 2,000 words/week, unlimited your first week", them: "Yes, capped at 2,000 words/week on desktop" },
     { label: "Where your speech is processed", rhino: "On your Mac, always", them: "On their servers" },
     { label: "Works offline", rhino: "Yes, once your model is downloaded", them: "No, dictation needs a connection" },
-    { label: "Account required", rhino: "No account, no sign-in, no telemetry", them: "Yes" },
+    { label: "Account required", rhino: "Only for optional Sync. No telemetry", them: "Yes" },
     { label: "Platforms", rhino: "macOS 14+ on Apple silicon only", them: "Mac, Windows, iPhone, Android" },
     { label: "AI cleanup of your text", rhino: "Yes, from a model running on your Mac", them: "Yes, in the cloud" },
     { label: "Custom vocabulary", rhino: "Yes, stored locally", them: "Yes" },
@@ -45,9 +45,9 @@ const content: ComparisonContent = {
     {
       heading: "What Rhino is genuinely better at",
       paragraphs: [
-        "Nothing leaves the machine. Not the audio, not the transcript, not the cleaned-up text, not a usage counter. Turn off Wi-Fi and dictation still works. That is not a privacy policy you have to trust. It is a property of the software you can verify by pulling the plug.",
+        "Nothing leaves the machine unless you turn on Sync, an optional paid backup of your dictation text, encrypted so we can't read it. Not the audio, ever. Not the transcript, not the cleaned-up text, not a usage counter. Turn off Wi-Fi and dictation still works. That is not a privacy policy you have to trust. It is a property of the software you can verify by pulling the plug.",
         "Unlimited is one payment. $20, no renewal, no seat count, no per-word cap. At Wispr Flow's annual rate you pass $20 in the second month. That is not a knock on their pricing. A cloud service has a bill to pay every time you speak, and a local app does not.",
-        "There is no account. No email, no password, no profile, no history sitting in someone's database with your name attached. You buy it, you run it, and the only record of what you dictated is a local history you can turn off or delete.",
+        "You don't need an account. No email, no password, no profile, and no readable history sitting in someone's database. (Turn on Sync and you sign in by email; what we store is encrypted and we can't open it.) You buy it, you run it, and with Sync off, the only record of what you dictated is a local history you can turn off or delete.",
         "It stays out of the way in AI apps and terminals. Dictate into Claude, ChatGPT or a terminal and Rhino skips its cleanup pass entirely, so an instruction you meant for the assistant is passed through verbatim instead of being smoothed into prose.",
       ],
     },

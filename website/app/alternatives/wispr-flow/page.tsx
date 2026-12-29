@@ -40,7 +40,7 @@ const content: RankedPageContent = {
       badge: "Best value",
       bestFor: "local dictation you pay for once",
       review: [
-        "I built Rhino to keep Wispr Flow's hold a key, talk, release workflow without the cloud or the subscription. Speech recognition and the AI cleanup pass both run on your Mac, it works with Wi-Fi off, and there is no account and no cloud model to switch on.",
+        "I built Rhino to keep Wispr Flow's hold a key, talk, release workflow without the cloud or the subscription. Speech recognition and the AI cleanup pass both run on your Mac, it works with Wi-Fi off, and there is no account needed and no cloud model to switch on.",
         "It is small on purpose: no modes, no per-app profiles. The free plan gives you your first week unlimited, then 2,000 words a week. It passes text through verbatim when you dictate into Claude, ChatGPT or a terminal, and keeps a dictionary for the names you repeat. Pick it if you are on Apple silicon and want local dictation you pay for once.",
       ],
       shot: {
@@ -167,7 +167,7 @@ const content: RankedPageContent = {
     {
       question: "Which Wispr Flow alternative is the most private?",
       answer:
-        "The ones that never transmit audio: Apple Dictation with on-device dictation on, superwhisper and VoiceInk with local models selected, and Rhino Voice, which has no cloud pathway in the app at all. Aqua Voice and Typeless are cloud services.",
+        "The ones that never transmit audio: Apple Dictation with on-device dictation on, superwhisper and VoiceInk with local models selected, and Rhino Voice, which has no cloud transcription in the app at all. Aqua Voice and Typeless are cloud services.",
     },
     {
       question: "Do any of these work offline?",

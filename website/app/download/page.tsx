@@ -5,7 +5,7 @@ import { rhinoPrice } from "../_components/site-chrome";
 export const metadata: Metadata = {
   title: "Download Rhino Voice for Mac (Free)",
   description:
-    "Download Rhino Voice free: talk instead of typing in any Mac app, and nothing goes to the cloud. Unlimited for your first week, then 2,000 words a week free.",
+    "Download Rhino Voice free: talk instead of typing in any Mac app, and your voice never goes to the cloud. Unlimited for your first week, then 2,000 words a week free.",
   alternates: { canonical: "https://rhinovoice.app/download" },
 };
 
@@ -23,7 +23,7 @@ export default function Download() {
         </span>
         <h1>Download Rhino free.</h1>
         <p>
-          Talk instead of typing, in any app. Nothing leaves your Mac.
+          Talk instead of typing, in any app. Your voice never leaves your Mac.
           Unlimited for your first week, then 2,000 words a week, free forever.
           Want unlimited? Invite 2 friends or pay ${rhinoPrice} once, from inside
           the app.
@@ -35,7 +35,7 @@ export default function Download() {
         </MacDownloadGate>
         <p className="install-note">
           Open the DMG, drag Rhino to Applications, then follow the short
-          setup. No account, no email.
+          setup. No account or email needed.
         </p>
       </div>
     </main>

@@ -122,7 +122,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once. No subscription to forget about. One key to start, cleanup that forgives how you talk, and nothing leaves your Mac. Try it for 30 days. If it doesn't stick, email me and I'll refund you.",
+    "$20 once. No subscription to forget about. One key to start, cleanup that forgives how you talk, and your voice never leaves your Mac. Try it for 30 days. If it doesn't stick, email me and I'll refund you.",
   checked: "September 2026",
 };
 

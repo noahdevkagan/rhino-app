@@ -7,17 +7,17 @@ const content: ComparisonContent = {
   headline: "Rhino Voice vs superwhisper (2026): the closest competitor Rhino has",
   dek: "Most dictation apps send your voice to a server. superwhisper does not have to, which makes it the one honest comparison I have to work at. Here it is, written by the person who built the competitor.",
   shortAnswer:
-    "superwhisper and Rhino Voice both run speech recognition locally on your Mac, so on the privacy question they largely agree. They differ on shape: superwhisper is a free-to-start, deeply configurable app whose paid tier adds optional cloud AI models and runs on Windows and mobile too, while Rhino is one opinionated Mac app that is free to start, $20 once for unlimited, and has no cloud option at all.",
+    "superwhisper and Rhino Voice both run speech recognition locally on your Mac, so on the privacy question they largely agree. They differ on shape: superwhisper is a free-to-start, deeply configurable app whose paid tier adds optional cloud AI models and runs on Windows and mobile too, while Rhino is one opinionated Mac app that is free to start, $20 once for unlimited, and has no cloud transcription at all.",
   pickThem:
     "you want to try it for free, you like tuning modes and prompts, you want the option of cloud models for the hard transcripts, or you need Windows and mobile.",
   pickRhino:
-    "you want one app with one job and no cloud pathway to audit, a single $20 payment with no plan to reason about, and defaults that are already correct.",
+    "you want one app with one job and no cloud models to audit, a single $20 payment with no plan to reason about, and defaults that are already correct.",
   tableCaption: "Rhino vs superwhisper at a glance",
   checked: "September 2026",
   rows: [
     { label: "Price", rhino: "$20 once, forever", them: "Free tier; Pro around $8.49/month, with a lifetime option" },
     { label: "Local speech recognition", rhino: "Yes: Whisper or Parakeet, on your Mac", them: "Yes: Whisper models, on your Mac" },
-    { label: "Cloud models available", rhino: "No. There is no cloud pathway in the app", them: "Yes, on Pro: GPT-5, Claude, Gemini and others" },
+    { label: "Cloud models available", rhino: "No. Audio never leaves your Mac", them: "Yes, on Pro: GPT-5, Claude, Gemini and others" },
     { label: "Works offline", rhino: "Yes, always", them: "Yes, with local models selected" },
     { label: "Account required", rhino: "No", them: "Not for the free local tier" },
     { label: "Platforms", rhino: "macOS 14+ on Apple silicon only", them: "Mac, Windows, iPhone, Android" },
@@ -43,7 +43,7 @@ const content: ComparisonContent = {
     {
       heading: "Rhino is the opinionated one",
       paragraphs: [
-        "Rhino does one thing: hold Fn, talk, release, get clean text in the app you were already in. There are no modes to pick, and the defaults are the settings I would have told you to choose. There is no cloud option to audit, because there is no code in Rhino that sends audio anywhere.",
+        "Rhino does one thing: hold Fn, talk, release, get clean text in the app you were already in. There are no modes to pick, and the defaults are the settings I would have told you to choose. There is no cloud model to audit, because there is no code in Rhino that sends audio anywhere.",
         "A few of those opinions are load-bearing. Dictate into Claude, ChatGPT or a terminal and Rhino automatically skips its AI cleanup, so an instruction meant for the assistant arrives verbatim instead of being tidied into prose. Recordings over five minutes go to your clipboard with a note instead of pasting themselves into whatever happened to be focused. You can configure both, but you should not have to.",
         "And it is free to start, with every feature. If you outgrow 2,000 words a week, unlimited is $20 once, not a subscription.",
       ],
@@ -52,7 +52,7 @@ const content: ComparisonContent = {
       heading: "The honest recommendation",
       paragraphs: [
         "Try superwhisper's free tier first. It costs nothing, it runs locally, and it will teach you whether hold-to-talk dictation belongs in your day at all, which is the question that actually matters, and the one neither of us can answer for you.",
-        "If it sticks and you find yourself either reaching for the paid tier or wishing the app would stop asking you to configure it, that is the moment Rhino makes sense: one price, one flow, no cloud pathway, done.",
+        "If it sticks and you find yourself either reaching for the paid tier or wishing the app would stop asking you to configure it, that is the moment Rhino makes sense: one price, one flow, no cloud models, done.",
       ],
     },
   ],
@@ -88,7 +88,7 @@ const content: ComparisonContent = {
 export const metadata: Metadata = {
   title: "Rhino Voice vs superwhisper (2026): Two Local Mac Dictation Apps Compared",
   description:
-    "Both run speech recognition on your Mac. superwhisper is free-to-start and highly configurable with optional cloud models; Rhino Voice is $20 once with no cloud pathway. Honest comparison from Rhino's founder.",
+    "Both run speech recognition on your Mac. superwhisper is free-to-start and highly configurable with optional cloud models; Rhino Voice is $20 once with no cloud models. Honest comparison from Rhino's founder.",
   alternates: { canonical: "https://rhinovoice.app/vs/superwhisper" },
   openGraph: {
     type: "article",

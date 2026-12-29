@@ -43,7 +43,7 @@ const content: HeadToHeadContent = {
   ],
   rhinoFit: [
     "Aqua saves you money. Neither saves your audio from leaving your computer: both need a connection, and both bill you every month or year.",
-    "Rhino Voice runs the speech recognition and the cleanup on your Mac. It works with Wi-Fi off and there's no account. It's free for 2,000 words a week (unlimited your first week), and $20 once gets you unlimited, less than three months of Aqua Pro.",
+    "Rhino Voice runs the speech recognition and the cleanup on your Mac. It works with Wi-Fi off and you don't need an account. It's free for 2,000 words a week (unlimited your first week), and $20 once gets you unlimited, less than three months of Aqua Pro.",
     "It's Mac only, Apple silicon, macOS 14 or newer. If you dictate on Windows or your phone, choose between these two.",
   ],
   faq: [

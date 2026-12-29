@@ -120,7 +120,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once for your whole degree. No subscription, no account, works offline. Try it for 30 days. If it's not worth it, email me and I'll refund you.",
+    "$20 once for your whole degree. No subscription or account needed, works offline. Try it for 30 days. If it's not worth it, email me and I'll refund you.",
   checked: "September 2026",
 };
 

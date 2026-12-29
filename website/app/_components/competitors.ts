@@ -32,10 +32,10 @@ export const tools: Record<string, Tool> = {
     name: "Rhino Voice",
     priceLine: `Free for 2,000 words a week (unlimited your first week); $${rhinoPrice} once for unlimited, with a 30-day money-back guarantee.`,
     cost: { kind: "once", amount: rhinoPrice },
-    where: "On your Mac, always. There is no cloud option in the app.",
+    where: "On your Mac, always. There is no cloud transcription in the app.",
     good: [
       "Speech recognition and cleanup both run on your Mac, even with Wi-Fi off",
-      "No account, no telemetry, no subscription",
+      "No account or subscription needed, no telemetry",
       "A custom dictionary that fixes and boosts the names you say all day",
     ],
     bad: [

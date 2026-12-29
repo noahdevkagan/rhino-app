@@ -174,7 +174,7 @@ export default function Home() {
           </p>
           <h1>
             Talk instead of typing.
-            <span>Free, and nothing leaves your Mac.</span>
+            <span>Free, and your voice never leaves your Mac.</span>
           </h1>
           <p className="hero-description">
             Hold one key, say it, let go. Your words show up in any app: email,
@@ -185,7 +185,7 @@ export default function Home() {
           <HeroCta />
           <p className="purchase-note">
             Free: unlimited for your first week, then 2,000 words a week.
-            <br />Unlimited: invite 2 friends or pay <a href="#buy">$20 once</a>. No subscription, no account.
+            <br />Unlimited: invite 2 friends or pay <a href="#buy">$20 once</a>. No subscription or account needed.
           </p>
         </div>
 
@@ -318,7 +318,7 @@ export default function Home() {
 
         <section className="band closing-cta" id="buy">
           <h2>Stop typing what you could have said.</h2>
-          <p>Free to start. Unlimited: invite 2 friends or pay $20 once. No subscription, no account, nothing sent to the cloud.</p>
+          <p>Free to start. Unlimited: invite 2 friends or pay $20 once. No subscription or account needed. Nothing sent to the cloud unless you turn on Sync.</p>
           <BuyForm />
           <p className="purchase-note">
             30-day money-back guarantee. Or <a href="/download">download free</a> first.

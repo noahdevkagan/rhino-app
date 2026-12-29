@@ -41,7 +41,7 @@ const content: BestForContent = {
       body: [
         "Mine. Hold Fn, talk the paragraph, let go, and it lands at your cursor in Scrivener, Ulysses, Word, Google Docs, wherever. Punctuated, capitalized, ums and restarts removed by an AI that runs on your Mac. Double-press Fn to go hands-free and pace around the room while you talk.",
         "Two things writers love. Spoken edits (turn them on in Settings): say \"scratch that\" or \"actually, make that...\" mid-thought and only the fixed version gets typed. And the custom dictionary, for character names, made-up places, and every word spellcheck refuses to learn.",
-        "If you talk for five minutes or more, Rhino puts the text on your clipboard instead of dumping a wall of words into whatever window happened to be open. Your manuscript never leaves your Mac. Needs Apple silicon and macOS 14 or newer.",
+        "If you talk for five minutes or more, Rhino puts the text on your clipboard instead of dumping a wall of words into whatever window happened to be open. Your manuscript stays on your Mac unless you turn on Sync. Needs Apple silicon and macOS 14 or newer.",
       ],
       url: "/",
     },
@@ -124,7 +124,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once, which is less than two months of most subscriptions. Your manuscript never leaves your Mac. Try it for 30 days. If it doesn't help you write more, email me and I'll refund you.",
+    "$20 once, which is less than two months of most subscriptions. Your manuscript stays on your Mac unless you turn on Sync. Try it for 30 days. If it doesn't help you write more, email me and I'll refund you.",
   checked: "September 2026",
 };
 

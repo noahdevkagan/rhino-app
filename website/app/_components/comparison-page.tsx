@@ -140,7 +140,7 @@ export function ComparisonPage({ content }: { content: ComparisonContent }) {
         <section className="doc-cta">
           <h2>Try Rhino Voice</h2>
           <p>
-            Free to start: unlimited your first week, then 2,000 words a week. Unlimited is $20 once, no subscription and no account.
+            Free to start: unlimited your first week, then 2,000 words a week. Unlimited is $20 once, no subscription or account needed.
           </p>
           <DownloadButton />
         </section>

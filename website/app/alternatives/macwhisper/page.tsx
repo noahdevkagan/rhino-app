@@ -66,7 +66,7 @@ const content: BestForContent = {
       where: "On your Mac, always",
       local: "Yes, always",
       body: [
-        "Mine. Hold Fn, talk, let go, and clean text lands wherever your cursor is: email, Slack, docs, anywhere. An AI running on your Mac removes the ums and false starts. No window to switch to, no import step. Nothing leaves your Mac.",
+        "Mine. Hold Fn, talk, let go, and clean text lands wherever your cursor is: email, Slack, docs, anywhere. An AI running on your Mac removes the ums and false starts. No window to switch to, no import step. Your voice never leaves your Mac.",
         "It can transcribe a file you drop in, and you can rerun old recordings through a different model. But it doesn't do speaker labels, subtitles or batch jobs. For those, keep MacWhisper. Apple silicon and macOS 14 or newer only.",
       ],
       url: "/",
@@ -152,7 +152,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "If what you wanted was live dictation: $20 once, no subscription, and nothing leaves your Mac. If it doesn't save you time, email me within 30 days and I'll refund you.",
+    "If what you wanted was live dictation: $20 once, no subscription needed, and your audio never leaves your Mac. If it doesn't save you time, email me within 30 days and I'll refund you.",
   checked: "September 2026",
 };
 

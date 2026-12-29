@@ -312,6 +312,23 @@ class ModifierKeyMonitor {
             CGEvent.tapEnable(tap: tap, enable: true)
             print("ModifierKeyMonitor: Re-enabled tap after timeout")
         }
+        // Checked after re-enabling: a release from here on arrives as an event, and
+        // `finishPress` ignores whichever of the two comes second.
+        guard let held = pressedKey, Self.missedRelease(
+            of: held,
+            flags: CGEventSource.flagsState(.combinedSessionState),
+            keyIsDown: CGEventSource.keyState(.combinedSessionState, key: CGKeyCode(held.keyCode))
+        ) else { return }
+        print("ModifierKeyMonitor: Trigger was released while the tap was off")
+        edges[held.keyCode, default: TriggerEdges()]
+            .record(isPressed: false, at: clock_gettime_nsec_np(CLOCK_UPTIME_RAW))
+        finishPress(held)
+    }
+
+    /// Whether a trigger we think is held was let go while the tap was off. Both sources must
+    /// say it is up: wrongly ending a take cuts the user off mid-sentence.
+    static func missedRelease(of held: ModifierKey, flags: CGEventFlags, keyIsDown: Bool) -> Bool {
+        !keyIsDown && !held.isHeld(in: flags)
     }
     
     /// A trigger edge seen by either tap. Returns the watched key and whether it is now down.
@@ -340,13 +357,18 @@ class ModifierKeyMonitor {
                 self.onKeyDown?(key)
                 if chorded { self.onChord?() }
             }
-        } else if !isPressed, pressedKey == key {
-            pressedKey = nil
-            pressTimestamp = 0
-            setKeyTap(enabled: false)
-            DispatchQueue.main.async {
-                self.onKeyUp?(key)
-            }
+        } else if !isPressed {
+            finishPress(key)
+        }
+    }
+
+    private func finishPress(_ key: ModifierKey) {
+        guard pressedKey == key else { return }
+        pressedKey = nil
+        pressTimestamp = 0
+        setKeyTap(enabled: false)
+        DispatchQueue.main.async {
+            self.onKeyUp?(key)
         }
     }
 

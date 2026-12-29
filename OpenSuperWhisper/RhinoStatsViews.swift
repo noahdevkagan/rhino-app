@@ -243,14 +243,14 @@ struct HomeRecentSection: View {
         }
         // Relative to `now`, not the wall clock (isDateInYesterday), so a caller's day drives it.
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           calendar.isDate(date, inSameDayAs: yesterday) { return "Yesterday" }
+           calendar.isDate(date, inSameDayAs: yesterday) { return String(localized: "Yesterday") }
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 }
 
 /// Blue text link ("All history →") with a hover underline.
 struct LinkButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let action: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @State private var hovered = false
@@ -319,7 +319,7 @@ struct StatsTabView: View {
             Text("Stats")
                 .scaledFont(size: 26, weight: .bold)
             Picker("Range", selection: $range) {
-                ForEach(StatsRange.allCases) { Text($0.title).tag($0) }
+                ForEach(StatsRange.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -358,14 +358,14 @@ struct StatsTabView: View {
         HStack(alignment: .top, spacing: 12) {
             ForEach(stats.kpis()) { kpi in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(kpi.label)
+                    Text(LocalizedStringKey(kpi.label))
                         .scaledFont(size: 11.5)
                         .foregroundColor(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(kpi.value)
                             .scaledFont(size: 24, weight: .bold)
                         if !kpi.unit.isEmpty {
-                            Text(kpi.unit)
+                            Text(LocalizedStringKey(kpi.unit))
                                 .scaledFont(size: 12, weight: .medium)
                                 .foregroundColor(.secondary)
                         }

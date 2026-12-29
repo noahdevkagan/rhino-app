@@ -6,7 +6,10 @@ import SwiftUI
 final class UnlockRhino {
     static let shared = UnlockRhino()
     static let buyURL = URL(string: "https://rhinovoice.app/#buy")!
-    static let panelSize = NSSize(width: 420, height: 380)
+    /// /thanks shows the purchase code and a one-click unlock button. PayPal buyers who
+    /// closed that page had no way back to it from the app (support emails, Nov-Dec 2026).
+    static let lostCodeURL = URL(string: "https://rhinovoice.app/thanks")!
+    static let panelSize = NSSize(width: 420, height: 400)
     static let promptSize = NSSize(width: 420, height: 210)
 
     private var panel: NSPanel?
@@ -153,6 +156,11 @@ struct UnlockRhinoView: View {
                     Text("Already bought it, or have an AppSumo code?")
                         .font(.subheadline.weight(.semibold))
                     UnlockCodeField(focusOnAppear: focusCode, unlock: unlock) { unlocked = true }
+                    Button("Bought it but lost your code? Get it here") {
+                        NSWorkspace.shared.open(UnlockRhino.lostCodeURL)
+                    }
+                    .buttonStyle(.link)
+                    .font(.caption)
                 }
 
                 Divider()

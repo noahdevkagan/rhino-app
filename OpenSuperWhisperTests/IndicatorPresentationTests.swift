@@ -229,6 +229,28 @@ final class IndicatorPresentationTests: XCTestCase {
         XCTAssertEqual(window.frame.height, compactFrame.height, accuracy: 1)
     }
 
+    /// The first Esc on a long recording swaps the compact meter for a longer sentence. The
+    /// panel has to grow for it: it used to keep the meter's width and show "ess Esc to canc".
+    func testCancelConfirmationWidensTheCompactPanel() async throws {
+        let vm = manager.show(nearPoint: anchor)
+        await waitUntil { vm.isVisible }
+        let window = try XCTUnwrap(manager.window)
+        let compactWidth = window.frame.width
+        let font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        let textWidth = ("Press Esc to cancel" as NSString).size(withAttributes: [.font: font]).width
+        XCTAssertLessThan(compactWidth, textWidth, "The compact pill must start narrower than the sentence")
+
+        vm.isConfirmingCancel = true
+        await waitUntil { window.frame.width >= textWidth + 20 }
+        XCTAssertLessThan(window.frame.width, 200, "The pill hugs the sentence")
+        XCTAssertEqual(window.frame.midX, anchor.x, accuracy: 1)
+        try? await Task.sleep(for: .milliseconds(250))
+        try saveSnapshot(named: "cancel-confirmation")
+
+        vm.isConfirmingCancel = false
+        await waitUntil { abs(window.frame.width - compactWidth) <= 1 }
+    }
+
     func testLiveCaptionWithScaledControlsAndNotch() async throws {
         let prefs = AppPreferences.shared
         prefs.textScale = 1.6

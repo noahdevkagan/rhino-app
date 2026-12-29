@@ -116,6 +116,12 @@ final class SpokenEditsPromptTests: XCTestCase {
             output: "We land at nine, so plan dinner late."))
     }
 
+    func testNumericCorrectionMustKeepItsContext() {
+        let input = "The amount is $15, actually make that $50."
+        XCTAssertFalse(LLMPostProcessor.spokenEditIsSafe(input: input, output: "$50."))
+        XCTAssertTrue(LLMPostProcessor.spokenEditIsSafe(input: input, output: "The amount is $50."))
+    }
+
     func testHalfAppliedEditIsRejected() {
         XCTAssertFalse(LLMPostProcessor.spokenEditIsSafe(
             input: "Order twenty shirts, actually make that thirty, in navy.",

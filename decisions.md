@@ -2761,3 +2761,60 @@ for the 6-digit code.
   Regenerate on any completed row whose audio is gone keeps its text instead of overwriting it
   with "Cannot regenerate".
 - `completedHistorySignature` includes `modelUsed` (it's in the payload).
+
+## 2026-12-14 — Preserve meaning and isolate work in the dictation pipeline
+
+- Compare ordered numbers and English negations against the text **after** accepted
+  spoken edits, including short messages. The cleanup model dropped "not $50"
+  from short requests and reduced an already corrected sentence to just "$50."
+  Allow equivalent units and numbered list markers. Keep the pre-cleanup text
+  whenever the proposed cleanup fails the check.
+- Load installed Parakeet models through FluidAudio's local-only loader. Other
+  loaders can fetch missing files or attempt automatic recovery. Only explicit
+  setup and Settings actions may download. Removed the unused preview vocabulary
+  path because it could fetch an additional CTC model.
+- Each dictation or file job owns its task. Only the job holding the engine
+  permit can request a Whisper abort. Check cancellation after work that can
+  suspend, and skip delayed Return when the process or focused field cannot be
+  confirmed. This prevents discarded text from showing up after cleanup and
+  avoids sending a message in a newly focused field.
+- Snapshot the formatting preferences and run recognition output formatting off
+  the main actor. Scan idioms and neighboring words once per pass and build the
+  result forward in the original UTF-16 coordinates. Repeated full-text scans
+  made long imports take seconds even after inference had finished.
+
+## 2026-12-15 — Long Whisper dictations, format only and Italian Settings
+
+Whisper previously received no_timestamps for plain text. That forces a 30-second
+seek even when the last phrase is incomplete. On the same synthetic Italian
+recording, removing 9.69 seconds from the beginning moved the loss to a whole
+sentence about a train. Enable timestamp tokens when the actual post-VAD input
+exceeds one window. Only imports requesting timestamps get time labels. Join
+ordinary segment text using Whisper's own spacing so internal splits don't
+become paragraphs. Both offsets recovered all missing words with Large v3 Turbo.
+The optional tests/asr/long-italian.sh needs that local model and the Italian
+system voice. The regular gate remains self-contained with the English tiny model.
+
+Offer format only as an explicit third cleanup choice. Keep the AI preference
+for backwards compatibility and leave previous opt-outs verbatim. The local
+formatter recognizes English and Italian cues, keeps ordered list labels, and
+checks that sentence segmentation preserves content. It can run in Claude
+without passing prompts to a model. Choosing AI exposes an explicit download
+button if needed. Choosing format only never loads the cleanup model.
+
+Use catalog entries for Italian Settings, including text passed through helper
+views. Localize tab names before searching them. Keep language names for the
+model prompt independent of UI labels. Punctuation practice follows the
+dictation language, which may differ from the interface language.
+
+## 2026-12-18 — Purchase code goes first in the PayPal item name; paywall links lost codes to /thanks
+
+PayPal buyers kept emailing for their unlock code (Paolo, Ryan, Frank, Nov-Dec 2026). The code was only shown on rhinovoice.app/thanks, and PayPal's buyer receipt cuts the item name off after about 20 characters ("Rhino for Mac - get..."), so the "get your unlock code at rhinovoice.app/thanks" hint never reached them. Two changes: (1) `item_name` is now "RHINO-33MY-Q56S is your Rhino for Mac unlock code", code first so it survives the truncation and every receipt carries it; (2) the paywall gets a "Bought it but lost your code? Get it here" link under the code field that opens /thanks (code plus one-click unlock), which also covers past buyers whose receipts don't change. This reverses the 2026-10 note that kept `item_name` starting with "Rhino for Mac" for reconciliation: support load outweighs that, and the name still contains "Rhino for Mac". Not a new leak: the code was already in /thanks' public HTML. Panel height 380 → 400 for the extra line. Per-buyer codes emailed on payment were considered and deferred until code sharing is a real problem.
+
+## 2026-12-21 — Text rules only rewrite a phrase when the words around it agree
+
+The December 21 audit found default rules damaging correctly heard text. Spoken "period" stays a word after a count and a singular unit ("two-year period"), not after a plural one: "for two years period" is the command. "Shopping" alone is not listed for the same reason, only "holiday shopping". Colon between commas before "and"/"or" is a list item; other marks also need a punctuation name before them, because "I dictated, comma, and then" is a command. "At one point N" stays words unless a unit or function word follows, since a missed decimal is readable and "1.2 people" is wrong. "At one point two million people" stays words only at the start of a sentence. Default fillers keep "mm" after a number and all-caps "ER"; a custom saved pattern is not touched. Known gaps: names of eras not on the list, "twenty one on one meetings", and "missing comma, extra space".
+
+## 2026-12-21 — A take macOS ended itself is measured from its file; missed releases need two witnesses
+
+`AVAudioRecorder.currentTime` is 0 once the recorder has stopped, so a take ended by a lost device was judged sub-second and deleted, and a failed finish dropped the file's URL. Stop now reads the file's length, but only when the recorder was no longer running, so the normal path still never reopens the file. When the header says empty, the byte count decides: a kept file that fails to transcribe can be retried, a deleted one can't. After a tap timeout the trigger's release is synthesized only if both the modifier flags and the key state say it is up, because cutting off someone mid-sentence is worse than a take that runs on.

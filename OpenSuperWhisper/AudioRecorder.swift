@@ -330,7 +330,8 @@ class AudioRecorder: NSObject, ObservableObject {
     private func performStopRecording(discard: Bool = false) -> URL? {
         // Capture the elapsed time BEFORE stop() (currentTime only reports while recording):
         // it's the clip duration, without re-opening the just-written file to ask.
-        let recordedDuration = audioRecorder?.currentTime
+        let reportedTime = audioRecorder?.currentTime
+        let wasRecording = audioRecorder?.isRecording ?? false
         audioRecorder?.stop()
         audioRecorder = nil
         updateRecordingState(isRecording: false, isConnecting: false)
@@ -345,7 +346,8 @@ class AudioRecorder: NSObject, ObservableObject {
         }
 
         if let url = currentRecordingURL,
-           discard || Self.shouldDiscardRecording(duration: recordedDuration)
+           discard || Self.shouldDiscardRecording(duration: Self.takeDuration(
+               reportedTime: reportedTime, wasRecording: wasRecording, fileURL: url))
         {
             try? FileManager.default.removeItem(at: url)
             currentRecordingURL = nil
@@ -360,6 +362,26 @@ class AudioRecorder: NSObject, ObservableObject {
     /// Takes shorter than this are thrown away on stop. The hotkey uses the same number:
     /// a press that would stop a take this young locks it instead (see ShortcutManager).
     static let minimumKeptDuration: TimeInterval = 1.0
+
+    /// How long the take is. macOS can end a recording on its own (input device lost, disk
+    /// full); `currentTime` is then 0 whatever was captured, so the file has the answer.
+    static func takeDuration(reportedTime: TimeInterval?, wasRecording: Bool, fileURL: URL) -> TimeInterval? {
+        if wasRecording, let reportedTime, reportedTime.isFinite { return reportedTime }
+        return fileDuration(at: fileURL)
+    }
+
+    /// The header can say "empty" when the recorder died before finishing the file, so a
+    /// zero length falls back to the bytes written: 16 kHz 32-bit samples (counted as mono,
+    /// which can only overstate it) after AVAudioRecorder's 4 KB header.
+    private static func fileDuration(at url: URL) -> TimeInterval? {
+        if let file = try? AVAudioFile(forReading: url), file.length > 0, file.fileFormat.sampleRate > 0 {
+            return Double(file.length) / file.fileFormat.sampleRate
+        }
+        guard let size = try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64 else {
+            return nil
+        }
+        return Double(max(size - 4096, 0)) / (16000 * 4)
+    }
 
     /// A missing or non-finite recorder duration cannot describe usable audio. Zero is a real
     /// sub-second duration too — do not send an empty header-only WAV through transcription.
@@ -545,13 +567,12 @@ class AudioRecorder: NSObject, ObservableObject {
 
 extension AudioRecorder: AVAudioRecorderDelegate {
     func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
-        // Delivered on AVFoundation's own thread; a stale callback (recorder already replaced
-        // or stopped) must not clear the URL of the recording that superseded it.
+        // Delivered on AVFoundation's own thread. A normal stop has already cleared
+        // `audioRecorder`; still being current means macOS ended the take itself. Keep its
+        // file even when `flag` is false: stop measures it and saves whatever was captured.
         stateQueue.async { [weak self] in
             guard let self, recorder === self.audioRecorder else { return }
-            if !flag {
-                self.currentRecordingURL = nil
-            }
+            Diag.mark("recorder ended by the system (success=\(flag))")
         }
     }
 }

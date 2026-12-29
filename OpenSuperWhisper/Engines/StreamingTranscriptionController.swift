@@ -52,8 +52,8 @@ final class StreamingTranscriptionController: ObservableObject {
     private init() {}
 
     /// Starts streaming. Throws if models/mic can't be set up — callers should fall back to the
-    /// file-based flow. `boostTerms` (the custom dictionary's terms) bias recognition when present.
-    func start(boostTerms: [String]) async throws {
+    /// file-based flow.
+    func start() async throws {
         guard !isRunning else { return }
         startGeneration &+= 1
         let generation = startGeneration
@@ -80,7 +80,6 @@ final class StreamingTranscriptionController: ObservableObject {
             confirmationThreshold: 0.80
         )
         let manager = SlidingWindowAsrManager(config: previewConfig)
-        await configureVocabulary(on: manager, boostTerms: boostTerms)
         try await manager.loadModels(models)
         try await manager.startStreaming(source: .microphone)
         let updates = await manager.transcriptionUpdates
@@ -200,22 +199,5 @@ final class StreamingTranscriptionController: ObservableObject {
         updatesTask?.cancel()
         updatesTask = nil
         isRunning = false
-    }
-
-    private func configureVocabulary(on manager: SlidingWindowAsrManager, boostTerms: [String]) async {
-        let terms = boostTerms.filter { !$0.isEmpty }
-        guard !terms.isEmpty else { return }
-        let vocabularyURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Rhino-StreamVocab-\(UUID().uuidString)")
-            .appendingPathExtension("txt")
-        do {
-            try terms.joined(separator: "\n").write(to: vocabularyURL, atomically: true, encoding: .utf8)
-            defer { try? FileManager.default.removeItem(at: vocabularyURL) }
-            let vocab = try await CustomVocabularyContext.loadWithCtcTokens(from: vocabularyURL.path)
-            guard !vocab.vocab.terms.isEmpty else { return }
-            try await manager.configureVocabularyBoosting(vocabulary: vocab.vocab, ctcModels: vocab.models)
-        } catch {
-            print("Streaming custom vocabulary unavailable: \(error)")
-        }
     }
 }

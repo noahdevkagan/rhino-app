@@ -29,6 +29,46 @@ Still to do:
   doctors:50/124, competitors.ts:35, superwhisper:20/91. `npm test` in website not run (node_modules not installed in this worktree).
 - Open: pairing from MeetMouse (its pairing seals the items key, not the account key) — v1 is recovery key only.
 
+### 2026-12-21 — Audit and text-rule fixes (branch claude/dazzling-wozniak-40nxck)
+
+[Audit](docs/performance-audit-2026-12-21.md): findings 1, 2 and 8 are fixed with tests (decisions.md 2026-12-21).
+Written on Linux; Build Check builds and unit-tests it but skips the asr and latency suites, so run `./Scripts/push-gate.sh` on a Mac before release. No PR, no release.
+Findings 3 and 5 are coded too: a take macOS ended early is measured from its file, and a trigger released while the
+event tap was off is noticed when it returns. Hand-test in Rhino Dev: unplug a USB mic mid-take, then stop (the words
+before it should land); then ordinary Fn holds, taps and double-tap lock.
+Known gap: the bubble still says Recording after macOS ends a take, so words after that point are lost.
+Outstanding, in order: short-text cleanup check (6), dictionary caching (7), imports blocking dictation (4).
+
+### 2026-12-15 — Long dictations and Italian output (dubai)
+
+Whisper now uses internal timestamps across 30-second windows. The standalone
+`bash tests/asr/long-italian.sh` check recovered every missing phrase at both
+offsets with Large v3 Turbo. One substitution remains in each (mappa → matta).
+Settings → Output → Text cleanup now offers Verbatim, Format only and Clean up
+with AI. Existing AI opt-outs stay verbatim. Format only supports English and
+Italian. Italian Settings, search and punctuation practice are localized.
+
+Verified five native Settings panels in Italian and all seven gate suites.
+XCTest reported 932 passed, 8 skipped and no failures.
+Latency was 814 ms median during another build, then 656 ms in isolation.
+Still to hand-test with real speech in Claude and WhatsApp. No release cut.
+
+### 2026-12-14 — Implement four audit fixes (bucharest)
+
+Implemented the first four recommendations from the [0.1.57 audit](docs/performance-audit-2026-12-14.md).
+Cleanup checks ordered numbers and negation after spoken edits. Runtime Parakeet loads
+are local-only. Cancellation belongs to the active job, and delayed Return requires the
+same process and focused field. Formatting runs off main with bounded context scans.
+
+The Debug build passed 924 unit tests with 8 skips and all seven gate suites.
+On synthetic clips, 10/10 price comparisons retained the exclusion (previously 2/10).
+The 35,600-character formatting probe took 23 ms (previously 3,390 ms).
+The known Priya/Maya correction remains. Still to hand-test in Rhino Dev with a real
+microphone and target app — discard during cleanup, change focus during auto-submit,
+then verify the next recording pastes once.
+Review fixes: auto-submit compares only the app when its focused field is unreadable
+(Messages, Electron), and a discard after the paste skips only Return, not history or the word count.
+
 ### "3-4 s before the bubble pops up" report (2026-12-09, branch claude/new-session-rstcw8)
 
 Scott Rivers (ex Wispr Flow, version and mic unknown): holds Fn, waits 3-4 s for the bubble. By design the mic starts

@@ -64,15 +64,18 @@ enum LLMPostProcessor {
     /// applying spoken self-corrections as edits (`spokenEditsEnabled`).
     static func process(_ text: String, bundleID: String? = nil) async -> String {
         let prefs = AppPreferences.shared
-        let general = prefs.aiPostProcessingEnabled
+        switch prefs.cleanupMode {
+        case .verbatim: return text
+        case .formatOnly:
+            let language = resolvedCleanupLanguageCode(configuredCode: prefs.whisperLanguage, text: text)
+            return DictationFormatting.apply(text, language: language)
+        case .ai: break
+        }
         let smartFormatting = prefs.smartFormattingEnabled
-        let spokenEdits = prefs.spokenEditsEnabled
-
-        guard general else { return text }
         // Spoken punctuation ("rad. Period." / "New paragraph:") is part of smart formatting
         // but deterministic, so it runs first: every fallback below returns the converted
         // text, and verbatim targets still get the marks the speaker asked for.
-        let text = smartFormatting ? SpokenPunctuation.apply(text) : text
+        let text = smartFormatting && prefs.whisperLanguage != "it" ? SpokenPunctuation.apply(text) : text
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return text }
 
         // Dictations aimed at an AI assistant or a terminal are prompts and commands, not
@@ -82,15 +85,23 @@ enum LLMPostProcessor {
         // bait, so those targets skip every LLM pass. `bundleID` is the app that was
         // frontmost when the clip was RECORDED (see DictationPipeline), not whatever is
         // frontmost now.
-        if prefs.verbatimInAIApps, isVerbatimTarget(bundleID) { return text }
+        // Italian commands skipped SpokenPunctuation above, so convert them here too.
+        if prefs.verbatimInAIApps, isVerbatimTarget(bundleID) {
+            guard smartFormatting,
+                  resolvedCleanupLanguageCode(configuredCode: prefs.whisperLanguage, text: text) == "it"
+            else { return text }
+            return DictationFormatting.italianPunctuation(text)
+        }
 
         let cleaned = await runModelPasses(text)
         // The model leaves long messages as one block, so their layout comes from code,
-        // whether or not the model ran. English only, like the cues it reads.
-        guard smartFormatting,
-              resolvedCleanupLanguageCode(configuredCode: prefs.whisperLanguage, text: cleaned) == "en"
-        else { return cleaned }
-        return MessageLayout.apply(cleaned)
+        // whether or not the model ran. Use only cues for the dictated language.
+        guard smartFormatting else { return cleaned }
+        switch resolvedCleanupLanguageCode(configuredCode: prefs.whisperLanguage, text: cleaned) {
+        case "en": return MessageLayout.apply(cleaned)
+        case "it": return DictationFormatting.apply(cleaned, language: "it")
+        default: return cleaned
+        }
     }
 
     /// The model passes: spoken edits, then cleanup. Each falls back to the text it was given.
@@ -591,6 +602,18 @@ enum LLMPostProcessor {
                 let window = [previous].compactMap { $0 } + cueWords + Array(editWords(rest).prefix(1))
                 if joinedOutput.contains(" " + window.joined(separator: " ") + " ") { continue }
                 return false
+            }
+
+            // A numeric correction can change the value without deleting the
+            // sentence around it ("The amount is $15, actually make that $50").
+            // Explicit resets such as "scratch all of that" can drop the whole lead-in.
+            if cueWords.first == "actually" || cueWords == ["i", "mean"] || cueWords == ["no", "wait"] {
+                let lead = editWords(before)
+                if lead.last?.allSatisfy(\.isNumber) == true,
+                   lead.contains(where: { $0.contains(where: \.isLetter) }),
+                   !written.contains(where: { $0.contains(where: \.isLetter) }) {
+                    return false
+                }
             }
 
             // The correction: its clause after the command, minus filler and anything said before.

@@ -182,4 +182,36 @@ final class SpokenPunctuationTests: XCTestCase {
         XCTAssertEqual(SpokenPunctuation.apply("First line\n\nsecond, comma, third"),
                        "First line\n\nsecond, third")
     }
+
+    /// 2026-12-21 audit: these lost a correctly heard word.
+    func testNounUsesKeepTheirWord() {
+        for text in [
+            "We'll pay it back over the next two-year period.",
+            "Growth held up over a twelve to eighteen month period.",
+            "We measured twenty-one day period.",
+            "He averaged ten points in strong 30 day period.",
+            "Sales rose during peak holiday shopping period.",
+            "This was typical of Ming dynasty period.",
+            "He studies early modern Japan, late Edo period.",
+            "Cancer of the stomach, colon, and liver.",
+            "Use a semicolon, comma, or dash.",
+            "The car came to full stop.",
+        ] {
+            XCTAssertEqual(SpokenPunctuation.apply(text), text, text)
+        }
+    }
+
+    func testCommandsNearThoseNounUsesStillWork() {
+        let cases = [
+            "I lived there for two years period": "I lived there for two years.",
+            "I'll be back in two weeks period": "I'll be back in two weeks.",
+            "We went shopping period": "We went shopping.",
+            "I dictated, comma, and then left": "I dictated, and then left",
+            "That is what I want full stop": "That is what I want.",
+            "Three things, colon, speed and price": "Three things: speed and price",
+        ]
+        for (input, expected) in cases {
+            XCTAssertEqual(SpokenPunctuation.apply(input), expected, input)
+        }
+    }
 }

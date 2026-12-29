@@ -9,7 +9,7 @@ import Foundation
 /// message. Both show up as words: many spoken words missing, or several words nobody
 /// said. A rejected cleanup falls back to the transcript, which is complete.
 enum CleanupFidelityGuard {
-    /// Shorter texts are left to the length guard: a legitimate fix to a few words is a
+    /// Shorter texts skip the word-count checks. A legitimate fix to a few words is a
     /// large fraction of them.
     static let minimumWords = 12
     /// A deleted clause. Cleanup drops a stray "and" or a repeated word, never this many in a row.
@@ -33,7 +33,67 @@ enum CleanupFidelityGuard {
     static let shortDictationWords = 40
     static let shortDroppedLimit = 2
 
+    // Compare in order so moving "not" across two prices or swapping the
+    // prices fails too. Keep fractional digits and leading zeroes as strings.
+    private static let protectedToken = try! NSRegularExpression(
+        pattern: #"\b(?:not|no|never|none|nothing|nobody|neither|nor|without|cannot|\p{L}+n['’]t|minus|negative)\b"#
+            + #"|\b"# + NumberCompaction.numberWord + #"\b"#
+            + #"|[+−-]?(?:\p{Sc}\h*)?[+−-]?(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:[.:,/]\d+)*(?:st|nd|rd|th|\h*(?:%|percent\b|dollars?\b|euros?\b|pounds?\b|[ap]\.?m\b))?"#,
+        options: .caseInsensitive)
+    private static let listMarker = try! NSRegularExpression(pattern: #"(?m)^\h*\d+[.)]\h+"#)
+
+    private static func protectedTokens(_ text: String) -> [String] {
+        let normalized = NumberCompaction.comparisonText(text.lowercased())
+        let source = normalized as NSString
+        return protectedToken.matches(in: normalized, range: NSRange(location: 0, length: source.length)).map {
+            var token = source.substring(with: $0.range).filter { !$0.isWhitespace }
+                .replacingOccurrences(of: "’", with: "'")
+                .replacingOccurrences(of: "−", with: "-")
+            if token == "cannot" || token.hasSuffix("n't") { return "not" }
+            token = token.replacingOccurrences(of: #"(?<=\d),(?=\d{3}(?:\D|$))"#, with: "", options: .regularExpression)
+            for (unit, symbol) in [("dollar", "$"), ("euro", "€"), ("pound", "£")] {
+                if token.hasSuffix(unit) || token.hasSuffix(unit + "s") {
+                    return symbol + token.prefix(while: { !$0.isLetter })
+                }
+            }
+            return token.replacingOccurrences(of: "percent", with: "%")
+        }
+    }
+
+    /// Only general cleanup goes through here. Its input already incorporates
+    /// any accepted spoken correction, so it may format but never undo that edit.
+    private static func preservesValues(input: String, output: String) -> Bool {
+        let expected = protectedTokens(input)
+        let numbered = protectedTokens(output)
+        // After a valid edit ("The amount is $50"), cleanup can still reduce
+        // the sentence to "$50". Allow a bare value only for a bare quantity.
+        if !numbered.isEmpty, !output.contains(where: \.isLetter) {
+            let source = NumberCompaction.comparisonText(input.lowercased())
+            let context = protectedToken.stringByReplacingMatches(
+                in: source, range: NSRange(source.startIndex..., in: source), withTemplate: "")
+            if context.contains(where: \.isLetter) { return false }
+        }
+        if expected == numbered { return true }
+        // A newly numbered list can add structural markers. Never strip
+        // numbers from the source or from the body of a list item.
+        let range = NSRange(output.startIndex..., in: output)
+        let markers = listMarker.matches(in: output, range: range)
+        guard markers.count >= 2, markers.enumerated().allSatisfy({ index, match in
+            (output as NSString).substring(with: match.range).trimmingCharacters(in: .whitespaces)
+                .dropLast() == String(index + 1)
+        }) else { return false }
+        // Spoken "first, second" can become "1., 2." as well.
+        if expected.map({ $0.replacingOccurrences(of: #"^([0-9]+)(?:st|nd|rd|th)$"#,
+                                                   with: "$1", options: .regularExpression) }) == numbered {
+            return true
+        }
+        let body = listMarker.stringByReplacingMatches(in: output, range: range, withTemplate: "")
+        return expected == protectedTokens(body)
+    }
+
     static func preservesSpokenWords(input: String, output: String) -> Bool {
+        if input == output { return true }
+        guard preservesValues(input: input, output: output) else { return false }
         let spoken = words(input)
         // Scripts written without spaces come through as a few very long "words";
         // counting them says nothing about what was kept.

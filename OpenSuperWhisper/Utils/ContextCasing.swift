@@ -285,13 +285,17 @@ enum ContextCasing {
     /// True when the dictation ended with a spoken "period" / "full stop" / "comma" that
     /// `SpokenPunctuation` turned into the mark: the user asked for it, so it stays.
     /// `transcript` is the text before spoken punctuation ran.
-    static func endsWithSpokenMark(_ transcript: String) -> Bool {
+    static func endsWithSpokenMark(_ transcript: String, language: String = "en") -> Bool {
         func tail(_ s: String) -> String {
             String(String(s.lowercased().reversed())
                 .drop { $0.isWhitespace || ".,!?;:".contains($0) }
                 .reversed())
         }
         let before = tail(transcript)
+        if let word = ["punto", "virgola"].first(where: { endsWithWord(before, $0) }),
+           LLMPostProcessor.resolvedCleanupLanguageCode(configuredCode: language, text: transcript) == "it" {
+            return !endsWithWord(tail(DictationFormatting.italianPunctuation(transcript)), word)
+        }
         guard let word = spokenClosers.first(where: { endsWithWord(before, $0) }) else { return false }
         // Converted only if the command word is gone afterwards ("billing period." keeps it).
         let after = tail(SpokenPunctuation.apply(transcript))

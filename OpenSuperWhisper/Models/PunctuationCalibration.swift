@@ -33,7 +33,8 @@ enum PunctuationCalibration {
     /// Four per language: enough to cover the marks that matter in prose without turning the
     /// screen into an exam.
     static func sentences(for language: String) -> [Sentence] {
-        language.hasPrefix("fr") ? french : english
+        if language.hasPrefix("it") { return italian }
+        return language.hasPrefix("fr") ? french : english
     }
 
     /// Every mark is separated from the next by at least one word. Two marks in a row share one
@@ -48,6 +49,13 @@ enum PunctuationCalibration {
                  text: "He arrived late (again) and said nothing."),
         Sentence(id: "en-4", language: "en",
                  text: "He was late; nobody minded."),
+    ]
+
+    static let italian: [Sentence] = [
+        Sentence(id: "it-1", language: "it", text: "Ha detto «ciao» ed è uscito."),
+        Sentence(id: "it-2", language: "it", text: "Ho una regola: niente ritardi."),
+        Sentence(id: "it-3", language: "it", text: "È arrivato tardi (di nuovo) senza avvisare."),
+        Sentence(id: "it-4", language: "it", text: "Pioveva; siamo rimasti a casa."),
     ]
 
     static let french: [Sentence] = [

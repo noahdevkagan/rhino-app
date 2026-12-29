@@ -92,9 +92,9 @@ final class PunctuationCalibrationModel: ObservableObject {
         let spoken = entry.original
         let sample: String
         switch entry.spacing {
-        case .attachesRight: sample = "he said \(spoken) yes"
-        case .attachesLeft: sample = "yes \(spoken) he said"
-        case .standalone: sample = "yes \(spoken) no"
+        case .attachesRight: sample = String(localized: "he said \(spoken) yes")
+        case .attachesLeft: sample = String(localized: "yes \(spoken) he said")
+        case .standalone: sample = String(localized: "yes \(spoken) no")
         }
         return CustomDictionary.apply(sample, entries: [entry])
     }

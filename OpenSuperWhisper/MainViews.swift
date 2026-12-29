@@ -13,11 +13,11 @@ enum MainTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Home"
-        case .history: return "History"
-        case .stats: return "Stats"
-        case .dictionary: return "Dictionary"
-        case .snippets: return "Snippets"
+        case .home: return String(localized: "Home")
+        case .history: return String(localized: "History")
+        case .stats: return String(localized: "Stats")
+        case .dictionary: return String(localized: "Dictionary")
+        case .snippets: return String(localized: "Snippets")
         }
     }
 
@@ -345,9 +345,9 @@ struct HomeHeaderView: View {
                             Image(systemName: "cpu")
                                 .imageScale(.small)
                                 .foregroundColor(.secondary)
-                            Text(modelInfo.name)
+                            Text(LocalizedStringKey(modelInfo.name))
                                 .scaledFont(size: 12, weight: .semibold)
-                            Text(modelInfo.description)
+                            Text(LocalizedStringKey(modelInfo.description))
                                 .scaledFont(size: 12)
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
@@ -418,7 +418,7 @@ struct HomeHeaderView: View {
     }
 
     /// One column of the stats strip: small gray label above, value + unit below.
-    private func statColumn(label: String, big: String, small: String) -> some View {
+    private func statColumn(label: LocalizedStringKey, big: String, small: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
                 .scaledFont(size: 11.5)
@@ -426,7 +426,7 @@ struct HomeHeaderView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(big)
                     .scaledFont(size: 22, weight: .bold)
-                Text(small)
+                Text(LocalizedStringKey(small))
                     .scaledFont(size: 12, weight: .medium)
                     .foregroundColor(.secondary)
             }
@@ -460,8 +460,8 @@ struct CleanupOfferCard: View {
                 Text(finished ? "AI cleanup is on" : "Want lists and emails formatted for you?")
                     .scaledFont(size: 13, weight: .semibold)
                 Text(finished
-                     ? "Lists and emails you dictate will come out laid out."
-                     : error ?? "Rhino can do it on this Mac. One-time 1 GB download; your words never leave.")
+                     ? String(localized: "Lists and emails you dictate will come out laid out.")
+                     : error ?? String(localized: "Rhino can do it on this Mac. One-time 1 GB download; your words never leave."))
                     .scaledFont(size: 12)
                     .foregroundColor(error == nil ? .secondary : .red)
                     .fixedSize(horizontal: false, vertical: true)
@@ -561,7 +561,7 @@ extension Notification.Name {
 struct PermissionsBanner: View {
     @ObservedObject var permissionsManager: PermissionsManager
 
-    private var message: String {
+    private var message: LocalizedStringKey {
         let mic = permissionsManager.isMicrophonePermissionGranted
         let ax = permissionsManager.isAccessibilityPermissionGranted
         switch (mic, ax) {

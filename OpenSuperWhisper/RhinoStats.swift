@@ -273,9 +273,9 @@ extension RhinoStats {
     /// Who the change lines compare with: "last week", "October".
     func comparedWith(calendar: Calendar = .current) -> String {
         switch range {
-        case .week: return "last week"
+        case .week: return String(localized: "last week")
         case .month:
-            guard let previous else { return "last month" }
+            guard let previous else { return String(localized: "last month") }
             return Self.formatter("MMMM", calendar: calendar).string(from: previous.start)
         case .year, .all: return ""
         }
@@ -284,25 +284,25 @@ extension RhinoStats {
     /// Share button: "Share this week" / "Share November" / "Share 2026" / "Share all time".
     func shareLabel(calendar: Calendar = .current) -> String {
         switch range {
-        case .week: return "this week"
+        case .week: return String(localized: "this week")
         case .month: return Self.formatter("MMMM", calendar: calendar).string(from: interval.start)
         case .year: return Self.formatter("yyyy", calendar: calendar).string(from: interval.start)
-        case .all: return "all time"
+        case .all: return String(localized: "all time")
         }
     }
 
     /// "Your week Wrapped" / "Your November Wrapped" / "Your 2026 Wrapped" / "Your all-time Wrapped".
     func wrappedTitle(calendar: Calendar = .current) -> String {
         switch range {
-        case .week: return "Your week Wrapped"
-        case .all: return "Your all-time Wrapped"
-        default: return "Your \(shareLabel(calendar: calendar)) Wrapped"
+        case .week: return String(localized: "Your week Wrapped")
+        case .all: return String(localized: "Your all-time Wrapped")
+        default: return String(localized: "Your \(shareLabel(calendar: calendar)) Wrapped")
         }
     }
 
     /// Next to the chart title and on the shared image: "Nov 18–24", "Nov 1–24", "by month".
     func chartNote(calendar: Calendar = .current) -> String {
-        barsByMonth ? "by month" : Self.dayRange(interval.start, lastDay, calendar: calendar)
+        barsByMonth ? String(localized: "by month") : Self.dayRange(interval.start, lastDay, calendar: calendar)
     }
 
     /// Under the title on a shared image: which days the stats cover.
@@ -310,7 +310,7 @@ extension RhinoStats {
         switch range {
         case .week, .month: return Self.dayRange(interval.start, lastDay, calendar: calendar)
         case .year: return shareLabel(calendar: calendar) + " so far"
-        case .all: return wrapped?.sinceText(now: now, calendar: calendar) ?? "all time"
+        case .all: return wrapped?.sinceText(now: now, calendar: calendar) ?? String(localized: "all time")
         }
     }
 
@@ -358,23 +358,26 @@ extension RhinoStats {
                                hasPrevious: previousTotals.dictations > 0),
                 wpm > 0 && previousTotals.wpm > 0
                     ? Self.countNote(wpm, previousTotals.wpm, vs: vs, hasPrevious: true)
-                    : ("none " + comparedWith(calendar: calendar), .context),
+                    : (String(localized: "none \(comparedWith(calendar: calendar))"), .context),
             ]
         } else {
             let since = firstDate.map {
-                "since " + Self.formatter(
+                let date = Self.formatter(
                     calendar.isDate($0, equalTo: now, toGranularity: .year) ? "MMMd" : "MMMdyyyy",
                     calendar: calendar).string(from: $0)
-            } ?? "no dictations yet"
+                return String(localized: "since \(date)")
+            } ?? String(localized: "no dictations yet")
             let workdays = saved / (8 * 3600)
             let workdayText = workdays >= 9.95 ? "\(Int(workdays.rounded()))"
                 : String(format: "%.1f", workdays).replacingOccurrences(of: ".0", with: "")
-            let typing = Double(wpm) / Self.typingWPM
+            let workdayNote = workdayText == "1" ? String(localized: "≈ \(workdayText) workday")
+                : String(localized: "≈ \(workdayText) workdays")
+            let typing = String(format: "%.1f", Double(wpm) / Self.typingWPM)
             notes = [
                 (since, .context),
-                (saved > 0 ? "≈ \(workdayText) workday\(workdayText == "1" ? "" : "s")" : "keep talking", .context),
-                (totals.activeDays == 1 ? "on 1 day" : "on \(Self.decimal(totals.activeDays)) days", .context),
-                (wpm > 0 ? String(format: "%.1f× your typing", typing) : "—", .context),
+                (saved > 0 ? workdayNote : String(localized: "keep talking"), .context),
+                (totals.activeDays == 1 ? String(localized: "on 1 day") : String(localized: "on \(Self.decimal(totals.activeDays)) days"), .context),
+                (wpm > 0 ? String(localized: "\(typing)× your typing") : "—", .context),
             ]
         }
 
@@ -386,17 +389,17 @@ extension RhinoStats {
     /// "↑ 22% vs last week".
     static func percentNote(_ current: Int, _ previous: Int, vs: String) -> (String, KPI.Trend) {
         guard let change = percentChange(current, previous) else {
-            return (current > 0 ? "new " + vs : "—", .context)
+            return (current > 0 ? String(localized: "new \(vs)") : "—", .context)
         }
-        if change == 0 { return ("same as " + vs.dropFirst(3), .flat) }
+        if change == 0 { return (String(localized: "same as \(String(vs.dropFirst(3)))"), .flat) }
         return ("\(change > 0 ? "↑" : "↓") \(abs(change))% \(vs)", change > 0 ? .up : .down)
     }
 
     /// "↑ 9 vs last week".
     static func countNote(_ current: Int, _ previous: Int, vs: String, hasPrevious: Bool) -> (String, KPI.Trend) {
-        guard hasPrevious else { return (current > 0 ? "new " + vs : "—", .context) }
+        guard hasPrevious else { return (current > 0 ? String(localized: "new \(vs)") : "—", .context) }
         let change = current - previous
-        if change == 0 { return ("same as " + vs.dropFirst(3), .flat) }
+        if change == 0 { return (String(localized: "same as \(String(vs.dropFirst(3)))"), .flat) }
         return ("\(change > 0 ? "↑" : "↓") \(decimal(abs(change))) \(vs)", change > 0 ? .up : .down)
     }
 
@@ -404,9 +407,13 @@ extension RhinoStats {
 
     /// "This week: 3,410 words, up 22%".
     var weekHeadline: String {
-        var line = "This week: \(Self.decimal(totals.words)) word\(totals.words == 1 ? "" : "s")"
+        let count = Self.decimal(totals.words)
+        var line = totals.words == 1 ? String(localized: "This week: \(count) word")
+            : String(localized: "This week: \(count) words")
         if let previousTotals, let change = Self.percentChange(totals.words, previousTotals.words) {
-            line += change == 0 ? ", same as last week" : ", \(change > 0 ? "up" : "down") \(abs(change))%"
+            if change == 0 { line += String(localized: ", same as last week") }
+            else if change > 0 { line += String(localized: ", up \(change)%") }
+            else { line += String(localized: ", down \(abs(change))%") }
         }
         return line
     }
@@ -415,9 +422,9 @@ extension RhinoStats {
     /// data are left out.
     var weekSubline: String {
         var parts: [String] = []
-        if currentStreak > 0 { parts.append("\(currentStreak)-day streak") }
-        if let app = wrapped?.topApp { parts.append("most in \(app)") }
-        if let word = wrapped?.topWord { parts.append("your word this week: “\(word)”") }
-        return parts.isEmpty ? "No dictations in the last 7 days yet" : parts.joined(separator: " · ")
+        if currentStreak > 0 { parts.append(String(localized: "\(currentStreak)-day streak")) }
+        if let app = wrapped?.topApp { parts.append(String(localized: "most in \(app)")) }
+        if let word = wrapped?.topWord { parts.append(String(localized: "your word this week: “\(word)”")) }
+        return parts.isEmpty ? String(localized: "No dictations in the last 7 days yet") : parts.joined(separator: " · ")
     }
 }

@@ -55,6 +55,23 @@ final class EngineIdleReleaseTests: XCTestCase {
         try await waitUntil { !self.service.isEngineReady }
     }
 
+    func testCancellingAWaiterLeavesTheHolderAndNextRunAlone() async throws {
+        let waiter = TranscriptionService()
+        let holder = Task { try await self.service.transcribeAudio(url: self.clip, settings: Self.settings()) }
+        try await waitUntil { self.service.isTranscribing }
+        let waiting = Task { try await waiter.transcribeAudio(url: self.clip, settings: Self.settings()) }
+        await Task.yield()
+        waiting.cancel()
+        _ = try await holder.value
+        do {
+            _ = try await waiting.value
+            XCTFail("The cancelled waiter should never run")
+        } catch is CancellationError {}
+        XCTAssertEqual(waiter.engineLoadsStarted, 0)
+        _ = try await service.transcribeAudio(url: clip, settings: Self.settings())
+        XCTAssertFalse(service.isTranscribing)
+    }
+
     func testReleaseNeverInterruptsATranscription() async throws {
         TranscriptionService.idleReleaseDelay = 0.001
         for _ in 0..<3 {

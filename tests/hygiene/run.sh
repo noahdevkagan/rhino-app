@@ -128,6 +128,18 @@ if grep -qE 'recordingsDirectory|\.url\b|AVAudio|AVAsset' "$ROOT/OpenSuperWhispe
 fi
 [ "$fail" = "0" ] && echo "  Sync is opt-in, meetmouse.com only, text only"
 
+# FluidAudio can fetch or repair model files inside seemingly local loaders.
+# Only explicit onboarding and Settings actions can use them. Launch, live
+# preview and transcription must share the loadLocal path.
+remote_asr=$(grep -rEn 'AsrModels\.(download[A-Za-z]*|load|loadFromCache|loadWithAutoRecovery)[[:space:]]*\(|\.loadWithCtcTokens\(' \
+    "$ROOT/OpenSuperWhisper" --include='*.swift' \
+    | grep -vE '/OpenSuperWhisper/(Settings|Onboarding/OnboardingView)\.swift:' || true)
+if [ -n "$remote_asr" ]; then
+    echo "  FAIL: download-capable Parakeet loader outside explicit download flows"
+    echo "$remote_asr"
+    fail=1
+fi
+
 echo "hygiene: [3/3] dynamic egress check"
 
 APP="$ROOT/Build/Build/Products/Debug/Rhino.app/Contents/MacOS/Rhino"

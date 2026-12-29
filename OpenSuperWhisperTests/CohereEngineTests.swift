@@ -69,6 +69,28 @@ final class CohereEngineTests: XCTestCase {
         try Data("{}".utf8).write(to: dir.appendingPathComponent(ModelNames.CohereTranscribe.vocab))
     }
 
+    func testRuntimeParakeetLoadFailsLocallyForMissingAndPartialCaches() throws {
+        let root = try makeTempDir()
+        for version in [AsrModelVersion.v2, .v3] {
+            let directory = root.appendingPathComponent(AsrModels.defaultCacheDirectory(for: version).lastPathComponent)
+            func assertUnavailable() {
+                XCTAssertThrowsError(try ParakeetModelCache.loadInstalled(version: version, directory: directory)) {
+                    XCTAssertTrue($0.localizedDescription.contains("Settings"))
+                }
+            }
+            assertUnavailable()
+            XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+            for name in ["Encoder", "Decoder", "Preprocessor", version == .v2 ? "JointDecision" : "JointDecisionv3"] {
+                try writeBundle(name + ".mlmodelc", in: directory)
+            }
+            try Data("{}".utf8).write(to: directory.appendingPathComponent("parakeet_vocab.json"))
+            let partial = directory.appendingPathComponent("Encoder.mlmodelc/weights/weight.bin.partial")
+            try Data([1]).write(to: partial)
+            assertUnavailable()
+            XCTAssertTrue(FileManager.default.fileExists(atPath: partial.path))
+        }
+    }
+
     func testCompleteInstallIsReady() throws {
         let dir = try makeTempDir()
         try writeCompleteInstall(in: dir)

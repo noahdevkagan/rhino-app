@@ -7,7 +7,7 @@ export const rhinoPrice = 20;
 
 /** The current DMG. Release scripts check this file links the version being shipped. */
 export const downloadUrl =
-  "https://github.com/noahdevkagan/rhino-releases/releases/download/v0.1.57/Rhino-0.1.57.dmg";
+  "https://github.com/noahdevkagan/rhino-releases/releases/download/v0.1.59/Rhino-0.1.59.dmg";
 
 export const releasesUrl =
   "https://github.com/noahdevkagan/rhino-releases/releases";
@@ -29,7 +29,7 @@ export function BuyForm({ compact = false }: { compact?: boolean }) {
     <form className={compact ? "buy-form buy-form-compact" : "buy-form"} action={paypalAction} method="post">
       <input type="hidden" name="cmd" value="_xclick" />
       <input type="hidden" name="business" value="paypal@okdork.com" />
-      <input type="hidden" name="item_name" value="Rhino for Mac - get your unlock code at rhinovoice.app/thanks" />
+      <input type="hidden" name="item_name" value="RHINO-33MY-Q56S is your Rhino for Mac unlock code" />
       <input type="hidden" name="amount" value={rhinoPrice.toFixed(2)} />
       <input type="hidden" name="currency_code" value="USD" />
       <input type="hidden" name="no_shipping" value="1" />

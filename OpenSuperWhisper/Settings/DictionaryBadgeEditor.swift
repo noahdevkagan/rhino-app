@@ -83,7 +83,7 @@ struct DictionaryBadgeEditor: View {
                         .scaledFont(size: 8, weight: .semibold)
                         .foregroundColor(STheme.hint)
                 }
-                Text(label.isEmpty ? "New word" : label)
+                Text(label.isEmpty ? String(localized: "New word") : label)
                     .scaledFont(size: 12, weight: .medium)
                     .foregroundColor(label.isEmpty ? STheme.hint : STheme.textBright)
                 if triggers.count > 1 {
@@ -290,7 +290,7 @@ private struct DictionaryRuleEditor: View {
         }
     }
 
-    private func sectionTitle(_ text: String) -> some View {
+    private func sectionTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .scaledFont(size: 9, weight: .bold)
             .tracking(0.6)
@@ -300,7 +300,7 @@ private struct DictionaryRuleEditor: View {
 
     /// What happens when nothing is listed under "hears it as", so the optional field reads as
     /// optional rather than as a step that was skipped.
-    private var matchingNote: String? {
+    private var matchingNote: LocalizedStringKey? {
         guard !replacement.isEmpty, replacement.rangeOfCharacter(from: .alphanumerics) != nil
         else { return nil }
         let guessable = !SoundAlike.eligibleTerms([entry]).isEmpty
@@ -320,9 +320,9 @@ private struct DictionaryRuleEditor: View {
         let spoken = entry.triggers.first ?? "…"
         let sample: String
         switch entry.spacing {
-        case .attachesRight: sample = "he said \(spoken) yes"
-        case .attachesLeft: sample = "yes \(spoken) he said"
-        case .standalone: sample = "yes \(spoken) no"
+        case .attachesRight: sample = String(localized: "he said \(spoken) yes")
+        case .attachesLeft: sample = String(localized: "yes \(spoken) he said")
+        case .standalone: sample = String(localized: "yes \(spoken) no")
         }
         return CustomDictionary.apply(sample, entries: [entry])
     }

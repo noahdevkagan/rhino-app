@@ -249,18 +249,15 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
-    @Published var aiPostProcessingEnabled: Bool {
+    @Published var cleanupMode: CleanupMode {
         didSet {
-            AppPreferences.shared.aiPostProcessingEnabled = aiPostProcessingEnabled
-            guard aiPostProcessingEnabled else { return }
+            AppPreferences.shared.cleanupMode = cleanupMode
+            NotificationCenter.default.post(name: .cleanupOfferChanged, object: nil)
+            guard cleanupMode == .ai else { return }
             if builtInModelDownloaded {
                 // Warm the ~1 GB context now, while the user is here in Settings, so their first
                 // dictation doesn't wait several seconds for it. Released again after an idle spell.
                 BuiltInLlamaBackend.shared.preload()
-            } else if builtInModelDownloadProgress == nil {
-                // Without the model every cleanup pass silently no-ops, and testers read that as
-                // "formatting doesn't work" — so the toggle itself is the consent to download.
-                downloadBuiltInModel()
             }
         }
     }
@@ -451,7 +448,7 @@ class SettingsViewModel: ObservableObject {
         self.addSpaceAfterSentence = prefs.addSpaceAfterSentence
         self.britModeEnabled = prefs.britModeEnabled
         self.sentenceCaseEnabled = prefs.sentenceCaseEnabled
-        self.aiPostProcessingEnabled = prefs.aiPostProcessingEnabled
+        self.cleanupMode = prefs.cleanupMode
         self.numberFormattingStyle = prefs.numberFormattingStyle
         self.spokenEditsEnabled = prefs.spokenEditsEnabled
         self.verbatimInAIApps = prefs.verbatimInAIApps
@@ -1020,13 +1017,13 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dictation: return "Dictation"
-        case .models: return "Models"
-        case .output: return "Output"
-        case .history: return "History & Privacy"
-        case .sync: return "Sync"
-        case .advanced: return "Advanced"
-        case .updates: return "Updates"
+        case .dictation: return String(localized: "Dictation")
+        case .models: return String(localized: "Models")
+        case .output: return String(localized: "Output")
+        case .history: return String(localized: "History & Privacy")
+        case .sync: return String(localized: "Sync")
+        case .advanced: return String(localized: "Advanced")
+        case .updates: return String(localized: "Updates")
         }
     }
     // Icons carried over from the previous sidebar (kept on purpose).
@@ -1433,13 +1430,21 @@ struct SettingsView: View {
         }
     }
 
+    private var cleanupHint: LocalizedStringKey {
+        switch viewModel.cleanupMode {
+        case .verbatim: return "Skip formatting and AI cleanup. Your dictionary and other settings still apply."
+        case .formatOnly: return "Lists, paragraphs and spoken punctuation in English and Italian, without rewriting. Try “open quote” and “close quote”."
+        case .ai: return "Formats lists and emails, privately on your Mac"
+        }
+    }
+
     private var transcriptionSettings: some View {
         SPane(title: "Output", subtitle: "What happens to your text, in pipeline order") {
             SSection(title: "Language") {
                 SRow(title: "Transcription language") {
                     Picker("", selection: $viewModel.selectedLanguage) {
                         ForEach(viewModel.supportedLanguages, id: \.self) { code in
-                            Text(LanguageUtil.languageNames[code] ?? code).tag(code)
+                            Text(LanguageUtil.interfaceName(for: code)).tag(code)
                         }
                     }
                     // Recreate the picker when the engine's language set changes, so its
@@ -1458,20 +1463,11 @@ struct SettingsView: View {
                 }
             }
 
-            SSection(title: "Imported files") {
-                SRow(title: "Include timestamps", hint: viewModel.selectedEngine == "cohere"
-                        ? "Not available with Cohere Nano. Switch to Parakeet or Whisper for timestamps."
-                        : "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
-                    SToggle(isOn: $viewModel.showFileTimestamps)
-                        .disabled(viewModel.selectedEngine == "cohere")
-                }
-            }
-
             SSection(title: "Numbers") {
                 SRow(title: "Number formatting", hint: LocalizedStringKey(viewModel.numberFormattingStyle.hint)) {
                     Picker("Number formatting", selection: $viewModel.numberFormattingStyle) {
                         ForEach(NumberFormattingStyle.allCases) { style in
-                            Text(style.title).tag(style)
+                            Text(LocalizedStringKey(style.title)).tag(style)
                         }
                     }
                     .pickerStyle(.menu)
@@ -1484,10 +1480,16 @@ struct SettingsView: View {
                 SRow(title: "Remove filler words", hint: "Strip um, uh, er… before inserting") {
                     SToggle(isOn: $viewModel.removeFillerWords)
                 }
-                SRow(title: "Clean up with AI", hint: "Formats lists and emails, privately on your Mac") {
-                    SToggle(isOn: $viewModel.aiPostProcessingEnabled)
+                SRow(title: "Text cleanup", hint: cleanupHint) {
+                    Picker("Text cleanup", selection: $viewModel.cleanupMode) {
+                        Text("Verbatim").tag(CleanupMode.verbatim)
+                        Text("Format only").tag(CleanupMode.formatOnly)
+                        Text("Clean up with AI").tag(CleanupMode.ai)
+                    }
+                    .labelsHidden()
+                    .fixedSize()
                 }
-                if viewModel.aiPostProcessingEnabled {
+                if viewModel.cleanupMode == .ai {
                     builtInModelStatus
                     SRow(title: "Spoken edits",
                          hint: "Say “scrap that” to replace what you just said",
@@ -1501,6 +1503,15 @@ struct SettingsView: View {
                 SRow(title: "Sentence case",
                      hint: "Start with a capital, end with a period. Off: lowercase, no period, for slotting phrases into a sentence. Where Rhino can read the text around your cursor, it matches the sentence either way") {
                     SToggle(isOn: $viewModel.sentenceCaseEnabled)
+                }
+            }
+
+            SSection(title: "Imported files") {
+                SRow(title: "Include timestamps", hint: viewModel.selectedEngine == "cohere"
+                        ? "Not available with Cohere Nano. Switch to Parakeet or Whisper for timestamps."
+                        : "Approximate time ranges in audio and video transcripts. Applies to the next import or file rerun.") {
+                    SToggle(isOn: $viewModel.showFileTimestamps)
+                        .disabled(viewModel.selectedEngine == "cohere")
                 }
             }
 
@@ -1641,7 +1652,7 @@ struct SettingsView: View {
                                 .labelsHidden()
                             Picker("", selection: $viewModel.retentionMaxAgeUnit) {
                                 ForEach(RetentionUnit.allCases, id: \.self) { unit in
-                                    Text(unit.displayName).tag(unit)
+                                    Text(LocalizedStringKey(unit.displayName)).tag(unit)
                                 }
                             }
                             .pickerStyle(.menu)
@@ -1883,7 +1894,7 @@ struct SettingsView: View {
     /// Mac's "press 🌐 for emoji" behavior, or how to stop it if it's still active.
     /// Onboarding only whispers about this ("Emoji stays available with ⌃⌘Space") —
     /// the full story lives here for the few who go looking.
-    private var fnEmojiFootnote: String? {
+    private var fnEmojiFootnote: LocalizedStringKey? {
         _ = triggerRevision   // redraw dependency; see the state's note
         let triggers = RecordingTriggerSet.load(from: AppPreferences.shared.recordingTriggers)
         guard triggers.modifiers.contains(.fn) else { return nil }
@@ -2032,7 +2043,7 @@ struct FluidAudioModelDownloadItemView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.name)
+                    Text(LocalizedStringKey(model.name))
                         .font(.subheadline)
                         .fontWeight(.medium)
                     
@@ -2044,7 +2055,7 @@ struct FluidAudioModelDownloadItemView: View {
                 }
                 
                 HStack(spacing: 6) {
-                    Text(model.description)
+                    Text(LocalizedStringKey(model.description))
                     Text("·")
                     Text(model.sizeString)
                 }
@@ -2059,7 +2070,7 @@ struct FluidAudioModelDownloadItemView: View {
                         .frame(height: 6)
                         .padding(.top, 4)
                     if let phase = viewModel.downloadPhaseText {
-                        Text(phase)
+                        Text(LocalizedStringKey(phase))
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -2167,7 +2178,7 @@ struct ModelDownloadItemView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(model.name)
+                    Text(LocalizedStringKey(model.name))
                         .font(.subheadline)
                         .fontWeight(.medium)
 
@@ -2179,7 +2190,7 @@ struct ModelDownloadItemView: View {
                 }
 
                 HStack(spacing: 6) {
-                    Text(model.description)
+                    Text(LocalizedStringKey(model.description))
                     Text("·")
                     Text(model.sizeString)
                 }

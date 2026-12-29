@@ -384,8 +384,14 @@ final class AppPreferences {
     @UserDefault(key: "removeFillerWords", defaultValue: false)
     var removeFillerWords: Bool
 
+    /// "uh huh" precedes "uh" so it goes as a whole. "mm" after a number is millimetres, and
+    /// all-caps "ER" is the emergency room. A trailing hyphen is another word ("uh-oh").
+    static let defaultFillerWordsPattern =
+        "\\b(uh[ -]huh|um|uh|(?-i:er|Er)|ah|hmm"
+        + "|(?<!\\d\\s)(?<!\\b" + NumberCompaction.numberWord + "\\s)mm)\\b(?!-),?\\s*"
+
     /// User-editable, case-insensitive regex matching the filler words to remove.
-    @UserDefault(key: "fillerWordsPattern", defaultValue: "\\b(um|uh|uh huh|er|ah|hmm|mm)\\b,?\\s*")
+    @UserDefault(key: "fillerWordsPattern", defaultValue: AppPreferences.defaultFillerWordsPattern)
     var fillerWordsPattern: String
 
     /// Removes the configured filler words (when enabled) and tidies leftover whitespace.
@@ -415,21 +421,37 @@ final class AppPreferences {
     /// `text` in British spelling when Brit mode is on and the transcription language is
     /// English (or auto-detect). The user's dictionary spellings are kept as they are.
     func applyBritishSpelling(_ text: String) -> String {
-        guard britModeEnabled, whisperLanguage == "en" || whisperLanguage == "auto" else {
-            return text
-        }
-        let keep: Set<String> = customDictionaryEnabled
+        guard let keep = britishSpellingExceptions else { return text }
+        return BritishSpelling.apply(text, keep: keep)
+    }
+
+    /// Snapshot for background formatting. nil disables the spelling pass.
+    var britishSpellingExceptions: Set<String>? {
+        guard britModeEnabled, whisperLanguage == "en" || whisperLanguage == "auto" else { return nil }
+        return customDictionaryEnabled
             ? Set(customDictionaryEntries.flatMap {
                 $0.replacement.split(whereSeparator: { !$0.isLetter }).map(String.init)
             })
             : []
-        return BritishSpelling.apply(text, keep: keep)
     }
 
     /// AI cleanup (a local LLM pass). On by default, but it does nothing until its ~1 GB
     /// model is downloaded, and that download only starts on a click (`CleanupOffer`).
     @UserDefault(key: "aiPostProcessingEnabled", defaultValue: true)
     var aiPostProcessingEnabled: Bool
+
+    // Keep the original Boolean for upgrades, CLI suites, and download gating.
+    // A previous opt-out stays verbatim until the user chooses format only.
+    @UserDefault(key: "formatOnlyEnabled", defaultValue: false)
+    private var formatOnlyEnabled: Bool
+
+    var cleanupMode: CleanupMode {
+        get { aiPostProcessingEnabled ? .ai : (formatOnlyEnabled ? .formatOnly : .verbatim) }
+        set {
+            aiPostProcessingEnabled = newValue == .ai
+            formatOnlyEnabled = newValue == .formatOnly
+        }
+    }
 
     /// `CleanupOffer` bookkeeping: dictations counted toward the offer, whether the
     /// offer has been earned, and whether the person waved it away.

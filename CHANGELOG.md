@@ -3,6 +3,25 @@
 User-facing notes, newest first. A release tag `vX.Y.Z` cannot be pushed
 without a `## X.Y.Z` section here (enforced by scripts/githooks/pre-push).
 
+## 0.1.59 — 2026-12-22
+
+- "Press Esc to cancel" is no longer cut off in the recording bubble.
+- Rhino no longer deletes real words like "period" in "two-year period" or "colon" in "stomach, colon, and liver".
+- Numbers are more accurate: "at one point two people left" stays as words, and "one point five million" becomes 1.5 million.
+- Removing filler words no longer deletes the "mm" in measurements like 5 mm.
+- If macOS ends a recording early, for example when a mic is unplugged, what you said before that is kept.
+- Fixed a case where a recording could keep going after you let go of your shortcut.
+- Bought Rhino but lost your unlock code? The unlock screen now links to it.
+
+## 0.1.58 — 2026-12-15
+
+- Long dictations with Whisper no longer drop phrases past the 30-second mark.
+- Settings → Output → Text cleanup now has three choices: Verbatim, Format only, and Clean up with AI. Format only adds punctuation, quotes, lists and paragraphs on your Mac without the AI model (English and Italian).
+- Rhino now speaks Italian: settings, menus, stats and the dictionary are translated, and Italian spoken punctuation works in AI apps.
+- AI cleanup can no longer change your numbers or drop a "not". If it tries, Rhino keeps your original words.
+- Auto-submit only presses Return if you're still in the same app and field. Discarding a take now cancels just that take.
+- Formatting long text is much faster and no longer freezes the app.
+
 ## 0.1.57 — 2026-12-10
 
 - The recording bubble appears sooner after you press your shortcut, and no longer waits on the level meter starting up.

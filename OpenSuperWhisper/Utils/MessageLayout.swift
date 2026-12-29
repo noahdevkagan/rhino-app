@@ -8,7 +8,7 @@ import NaturalLanguage
 /// (decisions.md, 2026-11-05). Only whitespace, the greeting's and sign-off's punctuation
 /// and one capital change here, so the spoken words cannot be lost.
 ///
-/// English only: the greeting, sign-off and topic cues are English words.
+/// Greeting, sign-off and topic cues are English only. Italian shares the paragraph limits.
 enum MessageLayout {
     /// A line shorter than this is left alone. The model still handles short messages.
     static let minChars = 400
@@ -102,7 +102,7 @@ enum MessageLayout {
 
     /// Groups a line's sentences into paragraphs: a topic cue opens a new one, and a
     /// paragraph ends at the soft limits unless the next sentence leans on the one before.
-    private static func paragraphs(in line: String) -> [String] {
+    static func paragraphs(in line: String, italian: Bool = false) -> [String] {
         let topicCue = #"^(?:(?:the )?(?:first|second|third|next|other|another|last|final|one more)"#
             + #" (?:thing|point|item|question)|(?:first|second|third|next|also|finally|lastly|separately)\b,?"#
             + #"|same thing\b|in terms of\b|as for\b|and then\b|on that note\b|by the way\b|anyway\b"#
@@ -111,14 +111,14 @@ enum MessageLayout {
 
         var result: [String] = []
         var current: [String] = []
-        for sentence in sentences(in: line) {
-            let startsTopic = matches(topicCue, sentence)
+        for sentence in sentences(in: line, italian: italian) {
+            let startsTopic = !italian && matches(topicCue, sentence)
             let chars = current.reduce(0) { $0 + $1.count }
             let full = current.count >= softSentenceLimit || chars >= softCharLimit
             let breakHere = !current.isEmpty
                 && (startsTopic
                     || current.count >= hardSentenceLimit
-                    || (full && !matches(continuation, sentence)))
+                    || (full && (italian || !matches(continuation, sentence))))
             if breakHere {
                 result.append(current.joined(separator: " "))
                 current = []
@@ -129,9 +129,9 @@ enum MessageLayout {
         return result
     }
 
-    private static func sentences(in line: String) -> [String] {
+    private static func sentences(in line: String, italian: Bool = false) -> [String] {
         let tokenizer = NLTokenizer(unit: .sentence)
-        tokenizer.setLanguage(.english)
+        tokenizer.setLanguage(italian ? .italian : .english)
         tokenizer.string = line
         return tokenizer.tokens(for: line.startIndex..<line.endIndex)
             .map { line[$0].trimmingCharacters(in: .whitespacesAndNewlines) }

@@ -70,7 +70,9 @@ enum SpokenPunctuation {
             let key = word.lowercased().replacingOccurrences(of: "-", with: "")
 
             guard let command = commands[key],
-                  qualifies(command, key: key, pre: pre, post: post, prefix: prefix, rest: rest) else {
+                  // Only nearby words matter; scanning the whole text per command is quadratic.
+                  qualifies(command, key: key, pre: pre, post: post,
+                            prefix: String(prefix.suffix(200)), rest: String(rest.prefix(200))) else {
                 let wordRange = m.range(at: 2)
                 searchStart = wordRange.location + wordRange.length
                 continue
@@ -115,9 +117,27 @@ enum SpokenPunctuation {
         if pre.isEmpty, lastWords(of: prefix, count: 2).contains(where: mentionWords.contains) {
             return false
         }
+        if isListItem(key: key, pre: pre, post: post, prefix: prefix, rest: rest) { return false }
+        // "The car came to full stop."
+        if key == "full stop", pre.isEmpty,
+           prefix.range(of: "\\b(?:come|comes|came|coming)[ \\t]+to$",
+                        options: [.regularExpression, .caseInsensitive]) != nil {
+            return false
+        }
         let before = !pre.isEmpty
         let after = !post.isEmpty || rest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return command.strict ? before && after : before || after
+    }
+
+    /// "Stomach, colon, and liver" and "a semicolon, comma, or dash" name things in a list.
+    /// Elsewhere commas on both sides are the pauses around a command ("I dictated, comma,
+    /// and then"), so other marks also need a punctuation name as the item before them.
+    private static func isListItem(key: String, pre: String, post: String,
+                                   prefix: String, rest: String) -> Bool {
+        guard pre == ",", post.trimmingCharacters(in: .whitespaces) == ",",
+              rest.range(of: "^[ \\t]+(?:and|or)\\b",
+                         options: [.regularExpression, .caseInsensitive]) != nil else { return false }
+        return key == "colon" || lastWords(of: prefix, count: 1).contains { commands[$0] != nil }
     }
 
     /// Positive evidence, rather than a denylist of period modifiers: an open-ended
@@ -157,7 +177,19 @@ enum SpokenPunctuation {
         "whole", "modern", "medieval", "colonial", "historical", "jurassic", "cretaceous",
         "triassic", "cambrian", "victorian", "edwardian", "renaissance", "baroque",
         "classical", "romantic", "glacial", "warm", "dry", "rainy", "orbital",
+        "dynasty", "edo", "meiji", "heian", "tudor", "elizabethan", "byzantine", "hellenistic",
+        "interwar",
     ]
+
+    /// "Two-year period", "eighteen month period": a count and a singular unit is a modifier.
+    /// A plural unit ends a sentence instead ("I lived there for two years period").
+    private static let countedUnitRegex = try! NSRegularExpression(
+        pattern: "(?i)(?:\\b(?:[0-9]+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+            + "|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
+            + "|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ \\t-]+one)?"
+            + "|hundred|multi)[ \\t-]+"
+            + "(?:second|minute|hour|day|week|month|quarter|year|decade|century)"
+            + "|\\bholiday[ \\t-]+shopping)$")
 
     /// Whether "period" closing this clause reads as a noun: a modifier right before it or
     /// a determiner/possessive close behind. Otherwise a sentence-final "period" is the
@@ -167,6 +199,8 @@ enum SpokenPunctuation {
         let words = lastWords(of: prefix, count: 3)
         guard let last = words.last else { return true }
         return periodModifiers.contains(last) || words.contains(where: mentionWords.contains)
+            || countedUnitRegex.firstMatch(
+                in: prefix, range: NSRange(prefix.startIndex..., in: prefix)) != nil
     }
 
     /// The last `count` words of the clause `text` ends in, lowercased. Stops at punctuation

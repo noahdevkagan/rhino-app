@@ -30,7 +30,7 @@ struct SyncSettingsView: View {
 
     private var offSection: some View {
         SSection(title: "Mouse+Rhino Sync") {
-            Text("Back up your dictation history and read it on your other Macs. Text only, never audio, encrypted on this Mac first: we store scrambled data we can't read. $5/month after a 14-day free trial, and it covers MeetMouse too.")
+            Text("Back up your dictation history and read it on your other Macs. Text only, never audio, encrypted on this Mac first: we store scrambled data we can't read. 30 days free with no card, then $5/month, and it covers MeetMouse too.")
                 .scaledFont(size: 11.5).foregroundColor(STheme.hint)
                 .fixedSize(horizontal: false, vertical: true)
             SRow(title: "Email") {
@@ -67,9 +67,11 @@ struct SyncSettingsView: View {
     }
 
     private var subscribeSection: some View {
-        SSection(title: "Start your free trial") {
+        SSection(title: sync.trialAvailable ? "Start your free 30 days" : "Restart Sync") {
             SRow(title: "Signed in as", hint: LocalizedStringKey(sync.email)) { EmptyView() }
-            Text("Sync is $5/month after 14 days free, for Rhino and MeetMouse together. Cancel any time in the billing page.")
+            Text(sync.trialAvailable
+                 ? "Free for 30 days, no card needed, for Rhino and MeetMouse together. After that Sync is $5/month if you add a card; if you don't, it just stops."
+                 : "Your free trial has been used. Sync is $5/month for Rhino and MeetMouse together, starting today. Cancel any time in the billing page.")
                 .scaledFont(size: 11.5).foregroundColor(STheme.hint)
             HStack {
                 Button("Use a different email") { sync.useDifferentEmail() }
@@ -77,7 +79,7 @@ struct SyncSettingsView: View {
                 Spacer()
                 Button("I've finished, check again") { sync.checkSubscription() }
                     .disabled(sync.busy)
-                Button("Start free trial…") { sync.openCheckout() }
+                Button(sync.trialAvailable ? "Start 30 days free…" : "Subscribe…") { sync.openCheckout() }
                     .buttonStyle(.borderedProminent).tint(STheme.accent)
                     .disabled(sync.busy)
             }

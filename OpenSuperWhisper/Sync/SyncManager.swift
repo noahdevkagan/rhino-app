@@ -72,6 +72,8 @@ final class SyncManager {
     private(set) var messageIsError = false
     /// Uploads refused because Sync lapsed (reads still work for 30 days).
     private(set) var paused = false
+    /// Whether Checkout will give this account its free month.
+    private(set) var trialAvailable = true
     private(set) var lastSynced: Date?
     private(set) var pendingCount = 0
     private(set) var syncedCount = 0
@@ -254,6 +256,7 @@ final class SyncManager {
         do {
             let me = try await service.me(token: token)
             email = me.email
+            trialAvailable = me.trialAvailable ?? true
             guard me.entitled else {
                 if stage != .subscribe { stage = .subscribe }
                 return

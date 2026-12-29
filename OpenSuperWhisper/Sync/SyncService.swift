@@ -34,6 +34,14 @@ struct SyncService: Sendable {
         let entitled: Bool
         let plan: String?
         let status: String?
+        /// False once the account has had a subscription: Checkout then
+        /// charges right away, so the app mustn't offer a trial.
+        let trialAvailable: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case email, entitled, plan, status
+            case trialAvailable = "trial_available"
+        }
     }
 
     struct Change: Decodable, Sendable {

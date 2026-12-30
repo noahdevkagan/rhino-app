@@ -33,7 +33,7 @@ Your code: ${code}
 
 1. Download Rhino for Mac: ${downloadUrl}
 2. Unlock it: ${unlockUrl}
-   (or in Rhino choose "Unlock unlimited words" and enter your code)
+   (or in Rhino choose "Get Rhino Unlimited" and enter your code)
 
 Keep this email. Your code works on any Mac you use.
 
@@ -45,7 +45,7 @@ Noah`;
 <p>Your code:<br><strong style="font-family:Menlo,monospace;font-size:20px;letter-spacing:1px">${code}</strong></p>
 <p><a href="${downloadUrl}" style="${button}">Download Rhino for Mac</a></p>
 <p><a href="${unlockUrl}" style="${button}">Unlock Rhino</a><br>
-<span style="font-size:14px;color:#6f625b">Or in Rhino choose “Unlock unlimited words” and enter your code.</span></p>
+<span style="font-size:14px;color:#6f625b">Or in Rhino choose “Get Rhino Unlimited” and enter your code.</span></p>
 <p>Keep this email. Your code works on any Mac you use.</p>
 <p>Reply if you get stuck.<br>Noah</p>
 </div>`;

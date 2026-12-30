@@ -168,7 +168,7 @@ export default function RedeemForm() {
             </a>
             <span>
               Install Rhino first, then click Unlock. Rhino opens already unlimited. Nothing happened? Click the Rhino icon in your menu bar,
-              choose Unlock unlimited words, paste your code and press Unlock.
+              choose Get Rhino Unlimited, paste your code and press Unlock.
             </span>
           </li>
         </ol>

@@ -33,7 +33,7 @@ test("server-renders the concise PayPal purchase page", async () => {
   assert.match(html, /<title>Rhino Voice: Free private dictation for Mac<\/title>/i);
   assert.match(html, /Talk instead of typing\./);
   assert.match(html, /invite 2 friends/i);
-  assert.match(html, /Free, and nothing leaves your Mac\./);
+  assert.match(html, /Free, and your voice never leaves your Mac\./);
   assert.match(html, /Buy Rhino for \$20/);
   assert.match(html, /Needs a Mac with Apple Silicon \(M1 or newer\) and macOS 14\+/);
   assert.match(html, /href="\/get"/);
@@ -95,7 +95,7 @@ test("carries the below-the-fold SEO sections without disturbing the hero", asyn
 test("renders every comparison page with its schema and canonical", async () => {
   const routes = [
     ["/vs/wispr-flow", /Rhino Voice vs Wispr Flow/, /\$15\/month/],
-    ["/vs/superwhisper", /Rhino Voice vs superwhisper/, /no cloud pathway/],
+    ["/vs/superwhisper", /Rhino Voice vs superwhisper/, /no cloud models/],
     ["/vs/macwhisper", /Rhino Voice vs MacWhisper/, /file transcription|transcribing/i],
     ["/vs/apple-dictation", /Rhino Voice vs Apple Dictation/, /transcribes you literally/],
     ["/alternatives/wispr-flow", /Wispr Flow alternatives/, /superwhisper/],

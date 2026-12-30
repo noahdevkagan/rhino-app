@@ -216,6 +216,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
 
         RhinoApp.startTranscriptionQueue()
         RhinoApp.startRetentionScheduler()
+        // Mouse+Rhino Sync: off by default, and with it off this only listens for
+        // deletes to queue (no network). Never under XCTest, whose host shares
+        // this bundle id and so would share a dev's Sync session.
+        if !DefaultsStore.isRunningTests { _ = SyncManager.shared }
         observeMicrophoneChanges()
 
         // Start listening for Spotify/Music "Player State" announcements now, not at the

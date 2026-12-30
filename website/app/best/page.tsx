@@ -87,7 +87,7 @@ export default function Page() {
         <section className="doc-cta">
           <h2>Try Rhino Voice</h2>
           <p>
-            Free to start, and nothing leaves your Mac. Unlimited your first week, then
+            Free to start, and your voice never leaves your Mac. Unlimited your first week, then
             2,000 words a week. Unlimited is $20 once.
           </p>
           <DownloadButton />

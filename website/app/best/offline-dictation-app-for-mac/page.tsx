@@ -36,11 +36,11 @@ const content: BestForContent = {
       mine: true,
       bestFor: "offline dictation with AI cleanup, and nothing sent when online",
       price: "$20 once, 30-day money-back guarantee",
-      where: "On your Mac. There's no cloud option in the app.",
+      where: "On your Mac. There's no cloud transcription in the app.",
       local: "Yes, always",
       body: [
         "Mine. Speech recognition and AI cleanup both run on your Mac. So the full thing (punctuation, filler removal, optional spoken edits and smart formatting) works on a plane exactly like it does at your desk. Hold Fn, talk, let go.",
-        "When it's online, Rhino connects for two things only: checking for signed app updates and downloading models you ask for. No account. No tracking. No cloud model to accidentally turn on. Every code change has to pass an automated test that runs a real transcription and fails if the app opens any network connection. Apple silicon and macOS 14 or newer only.",
+        "When it's online, Rhino connects for two things: checking for signed app updates and downloading models you ask for. A third, Sync, is off unless you turn it on: it backs up your dictation text, encrypted, never your audio. No account needed. No tracking. No cloud model to accidentally turn on. Every code change has to pass an automated test that runs a real transcription and fails if the app opens any network connection while transcribing. Apple silicon and macOS 14 or newer only.",
       ],
       url: "/",
     },
@@ -98,7 +98,7 @@ const content: BestForContent = {
   ],
   verdict: [
     "If you just need dictation on a plane and don't care about cleanup: Apple Dictation. Free, done.",
-    "If you want the cleaned-up version offline, and you want to know nothing leaves your Mac even when you're online: that's the exact reason I built Rhino. If you'd rather read the code yourself, VoiceInk.",
+    "If you want the cleaned-up version offline, and you want to know your voice never leaves your Mac even when you're online: that's the exact reason I built Rhino. If you'd rather read the code yourself, VoiceInk.",
   ],
   today: [
     "Turn off Wi-Fi right now and try dictating in whatever app you use. See what breaks.",

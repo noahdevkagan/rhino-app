@@ -43,7 +43,7 @@ const content: HeadToHeadContent = {
   ],
   rhinoFit: [
     "Both cost $144 a year, and both still lean on the cloud for the cleanup that makes dictation feel finished. Monologue's offline mode turns speech into text, but formatting needs a connection.",
-    "Rhino Voice runs the transcription and the cleanup on your Mac. Wi-Fi off, it still cleans up filler words and punctuation. It's free for 2,000 words a week (unlimited your first week) and $20 once for unlimited, with no account.",
+    "Rhino Voice runs the transcription and the cleanup on your Mac. Wi-Fi off, it still cleans up filler words and punctuation. It's free for 2,000 words a week (unlimited your first week) and $20 once for unlimited, with no account needed.",
     "Rhino is Mac only, Apple silicon, macOS 14 or newer, with no phone or Watch app and no meeting notes. For meeting notes on your Mac, I make a separate app, MeetMouse.",
   ],
   faq: [

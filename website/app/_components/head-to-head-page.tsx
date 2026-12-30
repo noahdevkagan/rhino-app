@@ -173,7 +173,7 @@ export function HeadToHeadPage({ content }: { content: HeadToHeadContent }) {
           <h2>Try Rhino Voice</h2>
           <p>
             Free to start: unlimited your first week, then 2,000 words a week. Unlimited is $20
-            once, no subscription and no account. If it doesn&apos;t save you time, email me
+            once, no subscription or account needed. If it doesn&apos;t save you time, email me
             within 30 days and I&apos;ll refund you.
           </p>
           <DownloadButton />

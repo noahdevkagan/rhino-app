@@ -43,7 +43,7 @@ const content: HeadToHeadContent = {
     },
   ],
   rhinoFit: [
-    "If you're leaning VoiceInk because you want local and pay-once, Rhino Voice is the other app built for exactly that, with one difference: there's no cloud option in the app at all. Transcription and cleanup both run on your Mac, so there's no setting that can send your words anywhere.",
+    "If you're leaning VoiceInk because you want local and pay-once, Rhino Voice is the other app built for exactly that, with one difference: there's no cloud transcription in the app at all. Transcription and cleanup both run on your Mac, so there's no setting that can send your audio anywhere.",
     "Rhino is free for 2,000 words a week (unlimited your first week), and $20 once for unlimited on all your Macs. It's deliberately simple: hold Fn, talk, release. Fewer knobs than VoiceInk, which is the point, or the downside, depending on you.",
     "Like VoiceInk it needs an Apple silicon Mac with macOS 14 or newer, and there's no Windows or phone app. If you need those, Flow is the answer.",
   ],

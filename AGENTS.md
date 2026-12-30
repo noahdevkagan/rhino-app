@@ -25,7 +25,10 @@ OpenSuperWhisper (MIT), being rebranded and hardened. **HARD CONSTRAINT:
 all-local, zero cloud.** On-device ASR (whisper.cpp / Parakeet /
 SenseVoice) and embedded-only LLM cleanup (llama.cpp/Qwen in-process — no
 Ollama, no remote). The only acceptable network calls: Sparkle update
-checks to our own appcast and explicit user-initiated model downloads.
+checks to our own appcast, explicit user-initiated model downloads, and
+Mouse+Rhino Sync once the user turns it on (decisions.md 2026-12-11:
+opt-in, off by default, dictation text and metadata only, never audio,
+end to end encrypted, meetmouse.com only, code in `OpenSuperWhisper/Sync/`).
 Anything else that touches the network is a bug — tests/hygiene enforces
 this. The build plan lives in the sibling repo `~/rhino` (PLAN.md).
 

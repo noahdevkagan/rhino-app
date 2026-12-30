@@ -15,12 +15,12 @@ final class StatsRefreshTests: XCTestCase {
             try db.execute(sql: """
                 CREATE TABLE recordings (
                     id TEXT PRIMARY KEY, timestamp DATETIME, transcription TEXT, status TEXT,
-                    sourceAppName TEXT, duration DOUBLE
+                    sourceAppName TEXT, duration DOUBLE, modelUsed TEXT
                 )
                 """)
-            try db.execute(sql: "INSERT INTO recordings VALUES ('a', '2026-11-23 10:00:00', 'hello world', 'completed', 'Slack', 3)")
-            try db.execute(sql: "INSERT INTO recordings VALUES ('b', '2026-11-24 09:00:00', 'second one', 'completed', NULL, 2)")
-            try db.execute(sql: "INSERT INTO recordings VALUES ('c', '2026-11-24 09:30:00', 'pending text', 'pending', NULL, 1)")
+            try db.execute(sql: "INSERT INTO recordings VALUES ('a', '2026-11-23 10:00:00', 'hello world', 'completed', 'Slack', 3, 'Parakeet v2')")
+            try db.execute(sql: "INSERT INTO recordings VALUES ('b', '2026-11-24 09:00:00', 'second one', 'completed', NULL, 2, NULL)")
+            try db.execute(sql: "INSERT INTO recordings VALUES ('c', '2026-11-24 09:30:00', 'pending text', 'pending', NULL, 1, NULL)")
         }
         return database
     }
@@ -43,7 +43,11 @@ final class StatsRefreshTests: XCTestCase {
         let afterApp = try signature(database)
         XCTAssertNotEqual(before, afterApp)
         try database.write { try $0.execute(sql: "UPDATE recordings SET duration = 4 WHERE id = 'a'") }
-        XCTAssertNotEqual(afterApp, try signature(database))
+        let afterDuration = try signature(database)
+        XCTAssertNotEqual(afterApp, afterDuration)
+        // Model is in Sync's payload: a regenerate that keeps the text must still change it.
+        try database.write { try $0.execute(sql: "UPDATE recordings SET modelUsed = 'Whisper tiny' WHERE id = 'a'") }
+        XCTAssertNotEqual(afterDuration, try signature(database))
     }
 
     func testSignatureIgnoresUnfinishedRowsAndIsStable() throws {

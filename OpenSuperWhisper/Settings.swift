@@ -1008,11 +1008,11 @@ struct InfoButton: View {
 
 /// The settings tabs, shown as a vertical sidebar in the dedicated settings window.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case dictation, models, output, history, advanced, updates
+    case dictation, models, output, history, sync, advanced, updates
     var id: String { rawValue }
 
     /// Main navigation (sidebar top) vs utility items (sidebar footer).
-    static let main: [SettingsTab] = [.dictation, .models, .output, .history, .advanced]
+    static let main: [SettingsTab] = [.dictation, .models, .output, .history, .sync, .advanced]
     static let footer: [SettingsTab] = [.updates]
 
     var title: String {
@@ -1021,6 +1021,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .models: return String(localized: "Models")
         case .output: return String(localized: "Output")
         case .history: return String(localized: "History & Privacy")
+        case .sync: return String(localized: "Sync")
         case .advanced: return String(localized: "Advanced")
         case .updates: return String(localized: "Updates")
         }
@@ -1032,6 +1033,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .models: return "cpu"
         case .output: return "text.bubble"
         case .history: return "clock.arrow.circlepath"
+        case .sync: return "icloud"
         case .advanced: return "gearshape"
         case .updates: return "sparkles"
         }
@@ -1084,6 +1086,7 @@ struct SettingsView: View {
         case .models:    modelSettings
         case .output:    transcriptionSettings
         case .history:   storageSettings
+        case .sync:      SyncSettingsView()
         case .advanced:  advancedSettings
         case .updates:   UpdatesView()
         }

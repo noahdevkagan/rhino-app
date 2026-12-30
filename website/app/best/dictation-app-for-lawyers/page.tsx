@@ -37,11 +37,11 @@ const content: BestForContent = {
       mine: true,
       bestFor: "privileged drafting where nothing can leave the machine",
       price: "$20 once, 30-day money-back guarantee",
-      where: "On your Mac. There's no cloud option in the app, period.",
+      where: "On your Mac. There's no cloud transcription in the app, period.",
       local: "Yes, always",
       body: [
-        "This is mine. I built it so the privacy question has one answer: speech recognition and AI cleanup both run on your Mac. No account. Works with Wi-Fi off. Hold Fn, say the paragraph, let go, and clean text shows up in Word, Outlook, Clio, or whatever box your cursor is in. Punctuated, with the ums and restarts removed.",
-        "The custom dictionary is where it pays for itself. Add your client names, opposing counsel, case names, the Latin you actually use. Rhino fixes the spelling and also catches the ways it tends to mishear them. History stays on your Mac, and you can set it to auto-delete or turn it off completely.",
+        "This is mine. I built it so the privacy question has one answer: speech recognition and AI cleanup both run on your Mac. No account needed. Works with Wi-Fi off. Hold Fn, say the paragraph, let go, and clean text shows up in Word, Outlook, Clio, or whatever box your cursor is in. Punctuated, with the ums and restarts removed.",
+        "The custom dictionary is where it pays for itself. Add your client names, opposing counsel, case names, the Latin you actually use. Rhino fixes the spelling and also catches the ways it tends to mishear them. History stays on your Mac unless you turn on Sync (off by default, encrypted, text only), and you can set it to auto-delete or turn it off completely.",
         "What it won't do: control your computer by voice. And it needs an Apple silicon Mac on macOS 14 or newer. If your firm is on Windows, skip it.",
       ],
       url: "/",
@@ -148,7 +148,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once. No subscription, no account, and nothing leaves your Mac, so there's no vendor to review. Use it on real work for 30 days. If it doesn't save you time, email me and I'll refund you.",
+    "$20 once. No subscription or account needed, and with Sync left off, nothing you dictate leaves your Mac. Use it on real work for 30 days. If it doesn't save you time, email me and I'll refund you.",
   checked: "September 2026",
 };
 

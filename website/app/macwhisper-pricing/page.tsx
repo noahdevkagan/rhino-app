@@ -137,7 +137,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "If what you wanted was dictation, not file transcription: Rhino is free to start, $20 once for unlimited, no subscription, and nothing leaves your Mac. If the $20 doesn't save you time, email me within 30 days and I'll refund you.",
+    "If what you wanted was dictation, not file transcription: Rhino is free to start, $20 once for unlimited, no subscription needed, and your audio never leaves your Mac. If the $20 doesn't save you time, email me within 30 days and I'll refund you.",
   checked: "September 2026",
 };
 

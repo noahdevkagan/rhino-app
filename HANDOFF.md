@@ -7,6 +7,27 @@ The durable "why" behind choices goes in `decisions.md`, not here.
 
 ## Current state (2026-09-11, taipei workspace: customer-feedback triage → fixes)
 
+### Mouse+Rhino Sync in Rhino (2026-12-11, branch sync-rhino, draft PR, bet #155, PR 4 of the stack)
+
+Settings → Sync: code sign-in, Stripe Checkout + /api/me poll, recovery-key unlock or setup, upload of completed
+dictations (text + date/app/words/model, never audio) sealed in MeetMouse's format with app "rhino", backfill,
+retry queue with persisted backoff, explicit deletes propagate (queued even while off), restore on a new Mac.
+Code: `OpenSuperWhisper/Sync/` (SyncCore = MeetMouse crypto verbatim + ledger/cursor/restore; SyncService; SyncManager;
+SyncSettingsView). Why: decisions.md 2026-12-11. Gates: build, tests/sync (MeetMouse vectors byte for byte), hygiene
+(SyncService allowlisted; Sync checked meetmouse.com-only, not on by default, no audio).
+Review fixes in (decisions.md 2026-12-11 "Sync review fixes"): delete during in-flight upload, envelope 404 waits
+(`.resetElsewhere`, "Set up again" is the only way to make an envelope), user-initiated deletes only, restore respects
+history-off + retention, expired session in setup → sign-in step, play/regenerate hidden on restored rows, modelUsed in
+the signature, stronger hygiene default-on check. Homepage copy qualified (title, hero, FAQ, about, "no account needed").
+Untested: the UI was never clicked (including the new reset section); no run against a local Worker
+(`RHINO_SYNC_API_BASE_URL=http://127.0.0.1:8787`). MeetMouse sync-web has the same envelope-404 race (not fixed there).
+Still to do:
+- Hand test against a local Worker from the meetmouse sync-web stack: sign in, trial, set key, upload, delete, restore on a clean profile.
+- Worker: no change made. MAX_LIVE_ITEMS (50,000) counts across apps; a per-app cap is a small follow-up PR (`sync-rhino-worker` on sync-web).
+- Web app: Dictations tab built in the meetmouse stack (branch sync-dictations, on sync-teams).
+- Website copy: every absolute "nothing leaves your Mac" / "no cloud option" / "no account" claim now allows for Sync (2026-12-29); merge the site and the app together.
+- Open: pairing from MeetMouse (its pairing seals the items key, not the account key) — v1 is recovery key only.
+
 ### 2026-12-21 — Audit and text-rule fixes (branch claude/dazzling-wozniak-40nxck)
 
 [Audit](docs/performance-audit-2026-12-21.md): findings 1, 2 and 8 are fixed with tests (decisions.md 2026-12-21).

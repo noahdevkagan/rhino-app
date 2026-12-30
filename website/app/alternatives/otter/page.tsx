@@ -10,7 +10,7 @@ const content: BestForContent = {
   shortAnswer:
     "The best Otter.ai alternative depends on what's pushing you away. If it's the bot joining your calls or your recordings sitting in the cloud, use a meeting app that records from your own computer: MeetMouse does it on your Mac for $20 once, and Granola is a popular no-bot option that uses cloud AI. If it's price, the transcripts built into Zoom, Google Meet and Teams may already be included in your plan. If you want Otter-style team features, Fireflies is the closest match.",
   shortPicks: [
-    { label: "Best on-device, no bot", pick: "MeetMouse. $20 once, nothing leaves your Mac (mine)" },
+    { label: "Best on-device, no bot", pick: "MeetMouse. $20 once, audio stays on your Mac (mine)" },
     { label: "Best no-bot AI notepad", pick: "Granola" },
     { label: "Best if you already pay for Zoom, Meet or Teams", pick: "Their built-in transcripts" },
     { label: "Best Otter-style team tool", pick: "Fireflies.ai" },
@@ -93,7 +93,7 @@ const content: BestForContent = {
       where: "On your Mac, always",
       local: "Yes, always",
       body: [
-        "Also mine, and not a meeting recorder. Some people don't need a transcript of the whole call. They need the three takeaways written down. Hang up, hold Fn, say what matters, and clean text lands in your notes, CRM or Slack. Nothing leaves your Mac. Apple silicon and macOS 14 or newer.",
+        "Also mine, and not a meeting recorder. Some people don't need a transcript of the whole call. They need the three takeaways written down. Hang up, hold Fn, say what matters, and clean text lands in your notes, CRM or Slack. Your voice never leaves your Mac. Apple silicon and macOS 14 or newer.",
       ],
       url: "/",
     },

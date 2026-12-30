@@ -147,7 +147,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "Free to start, then $20 once for unlimited. No subscription, no account, and nothing leaves your Mac. If it doesn't save you time, email me within 30 days and I'll refund you.",
+    "Free to start, then $20 once for unlimited. No subscription or account needed, and your audio never leaves your Mac. If it doesn't save you time, email me within 30 days and I'll refund you.",
   checked: "October 2026",
 };
 

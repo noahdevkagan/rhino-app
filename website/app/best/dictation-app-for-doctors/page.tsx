@@ -47,11 +47,11 @@ const content: BestForContent = {
       mine: true,
       bestFor: "dictating notes, letters and messages with nothing sent anywhere",
       price: "$20 once, 30-day money-back guarantee",
-      where: "On your Mac. No cloud option in the app.",
+      where: "On your Mac. No cloud transcription in the app.",
       local: "Yes, always",
       body: [
-        "Mine. Hold Fn, talk, let go, and clean text lands wherever your cursor is: an EHR text box in the browser, a letter in Word, a portal message. Speech recognition and cleanup both run on your Mac. Works with Wi-Fi off. No account.",
-        "Medical vocabulary is where general speech models trip up, so the custom dictionary matters a lot here. Add drug names, eponyms and the abbreviations you actually say. Rhino fixes them and the ways it tends to mishear them. History stays on your Mac, and you can turn it off so no transcript is saved.",
+        "Mine. Hold Fn, talk, let go, and clean text lands wherever your cursor is: an EHR text box in the browser, a letter in Word, a portal message. Speech recognition and cleanup both run on your Mac. Works with Wi-Fi off. No account needed.",
+        "Medical vocabulary is where general speech models trip up, so the custom dictionary matters a lot here. Add drug names, eponyms and the abbreviations you actually say. Rhino fixes them and the ways it tends to mishear them. History stays on your Mac as long as you leave Sync off (it is off by default), and you can turn it off so no transcript is saved.",
         "What it's not: an ambient scribe. It doesn't plug into your EHR beyond typing into it. It hasn't been trained on medical speech the way Dragon Medical was. And it needs an Apple silicon Mac on macOS 14 or newer.",
       ],
       url: "/",
@@ -121,7 +121,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once. No subscription, no account, and no patient info ever leaves your Mac. Try it for 30 days. If it doesn't save you time, email me and I'll refund you.",
+    "$20 once. No subscription or account needed, and with Sync left off, no patient info leaves your Mac. Try it for 30 days. If it doesn't save you time, email me and I'll refund you.",
   checked: "September 2026",
 };
 

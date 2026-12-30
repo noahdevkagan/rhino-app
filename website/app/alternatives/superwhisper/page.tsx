@@ -8,9 +8,9 @@ const content: BestForContent = {
   headline: "superwhisper alternatives (2026): 6 picks, from someone who competes with it",
   dek: "I make Rhino, which is one of these, so I'm biased. I'll say this up front: superwhisper is a good app. Its free tier runs on your Mac and costs nothing. Most people who leave it want one of three things: fewer settings, no subscription, or zero cloud option. Here's what to use for each.",
   shortAnswer:
-    "The best superwhisper alternative depends on why you're leaving. If you want something simpler with no subscription and no cloud option at all, Rhino Voice is $20 once and runs entirely on your Mac. If you want open source and a one-time price, VoiceInk. If you want the most polished experience across every device and don't mind the cloud, Wispr Flow. If you just want free, Apple Dictation is already on your Mac.",
+    "The best superwhisper alternative depends on why you're leaving. If you want something simpler with no subscription needed and no cloud transcription at all, Rhino Voice is $20 once and runs entirely on your Mac. If you want open source and a one-time price, VoiceInk. If you want the most polished experience across every device and don't mind the cloud, Wispr Flow. If you just want free, Apple Dictation is already on your Mac.",
   shortPicks: [
-    { label: "Best if superwhisper has too many settings", pick: "Rhino Voice. One flow, $20 once, no cloud option (mine)" },
+    { label: "Best if superwhisper has too many settings", pick: "Rhino Voice. One flow, $20 once, no cloud transcription (mine)" },
     { label: "Best open-source alternative", pick: "VoiceInk" },
     { label: "Best free alternative", pick: "Apple Dictation" },
     { label: "Best for polish across devices", pick: "Wispr Flow" },
@@ -33,7 +33,7 @@ const content: BestForContent = {
       mine: true,
       bestFor: "people who want one simple flow and zero cloud option",
       price: "$20 once, 30-day money-back guarantee",
-      where: "On your Mac. There's no cloud option in the app.",
+      where: "On your Mac. There's no cloud transcription in the app.",
       local: "Yes, always",
       body: [
         "Mine. Rhino is the opposite of a settings playground on purpose. Hold Fn, talk, let go, and clean text lands wherever your cursor is. Filler words and false starts get removed by an AI that runs on your Mac. That's the product.",
@@ -118,7 +118,7 @@ const content: BestForContent = {
     {
       question: "Is Rhino Voice like superwhisper?",
       answer:
-        "Both run speech recognition on your Mac. superwhisper is free to start, very configurable, has optional cloud models, and runs on Windows and mobile. Rhino Voice is $20 once, Mac only, deliberately simple, and has no cloud option at all.",
+        "Both run speech recognition on your Mac. superwhisper is free to start, very configurable, has optional cloud models, and runs on Windows and mobile. Rhino Voice is $20 once, Mac only, deliberately simple, and has no cloud transcription at all.",
     },
     {
       question: "Is there an open-source superwhisper alternative?",
@@ -132,7 +132,7 @@ const content: BestForContent = {
     },
   ],
   ctaBody:
-    "$20 once. No subscription, no settings rabbit hole, and nothing leaves your Mac. Try it for 30 days. If you miss superwhisper, email me and I'll refund you.",
+    "$20 once. No subscription, no settings rabbit hole, and your voice never leaves your Mac. Try it for 30 days. If you miss superwhisper, email me and I'll refund you.",
   checked: "September 2026",
 };
 

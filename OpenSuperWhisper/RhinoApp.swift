@@ -589,6 +589,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         settingsItem.image = nil
         menu.addItem(settingsItem)
 
+        // Stays: support replies send people here to pick up a fix ("Rhino menu, Check for Updates").
+        let updateItem = NSMenuItem(title: NSLocalizedString("Check for Updates…", comment: ""),
+                                    action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+
         let feedbackItem = NSMenuItem(title: String(localized: "Send Feedback…"),
                                       action: #selector(openFeedback), keyEquivalent: "")
         feedbackItem.target = self
@@ -597,7 +603,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         // Free users get one item: the unlock screen, which holds the code field, the $20
         // button and "invite 2 friends". Unlocked users have nothing to buy: they see that
         // it worked, and Share.
-        // Manual update checks live in Settings → Updates; a waiting update shows at the top.
         if MainActor.assumeIsolated({ UnlockRhino.shared.gate.isUnlocked }) {
             let unlimitedItem = NSMenuItem(title: String(localized: "Unlimited words ✓"),
                                            action: #selector(unlockRhino), keyEquivalent: "")

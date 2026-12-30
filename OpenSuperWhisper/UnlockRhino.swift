@@ -27,7 +27,7 @@ final class UnlockRhino {
     /// The cursor bubble is the proven way to reach a user over any app; the panel
     /// carries the buy button and code field.
     func showRecordingBlocked() {
-        IndicatorWindowManager.shared.flash(.info("Free words used up this week. Rhino menu → Get Rhino Unlimited"))
+        IndicatorWindowManager.shared.flash(.info("Free words used up this week. Rhino menu → Unlock unlimited words"))
         show(limitReached: true)
     }
 
@@ -51,7 +51,7 @@ final class UnlockRhino {
         gate.markCodePromptShown()
         IndicatorWindowManager.shared.flash(gate.isUnlocked
             ? .info("Rhino is unlimited 🦏")
-            : .error("That unlock code didn't work. Rhino menu → Get Rhino Unlimited"))
+            : .error("That unlock code didn't work. Rhino menu → Unlock unlimited words"))
         show()
     }
 
@@ -72,9 +72,9 @@ final class UnlockRhino {
             dismiss: { [weak self] in self?.panel?.orderOut(nil) }))
     }
 
-    /// `focusCode`: opened from "Enter unlock code…", so the cursor starts in the code field.
+    /// `focusCode`: opened from the menu, so the cursor starts in the code field.
     func show(limitReached: Bool = false, focusCode: Bool = false) {
-        present(title: "Rhino Unlimited", size: Self.panelSize, takeFocus: true, rootView: UnlockRhinoView(
+        present(title: "Unlock Rhino", size: Self.panelSize, takeFocus: true, rootView: UnlockRhinoView(
             limitReached: limitReached,
             wordsThisWeek: gate.wordsThisWeek,
             isUnlocked: gate.isUnlocked,
@@ -144,7 +144,7 @@ struct UnlockRhinoView: View {
                 Spacer(minLength: 0)
                 HStack { Spacer(); Button("Done", action: dismiss).buttonStyle(PrimaryPillStyle()) }
             } else {
-                Text(limitReached ? "You've used this week's free words" : "Rhino Unlimited")
+                Text(limitReached ? "You've used this week's free words" : "Unlock unlimited words")
                     .font(.title2.bold())
                 Text(limitReached
                      ? "You dictated \(wordsThisWeek.formatted()) words this week, about \(minutesSaved) minutes of typing saved."

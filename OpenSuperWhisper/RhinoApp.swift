@@ -483,12 +483,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         openItem.target = self   // without a target macOS disables the item (it did nothing)
         menu.addItem(openItem)
 
-        // Direct route to dictionary editing — adding a word mid-dictation otherwise
-        // costs Open Window → sidebar → Dictionary.
-        let dictionaryItem = NSMenuItem(title: String(localized: "Dictionary…"), action: #selector(openDictionary), keyEquivalent: "d")
-        dictionaryItem.target = self
-        menu.addItem(dictionaryItem)
-
         let transcriptionLanguageItem = NSMenuItem(title: NSLocalizedString("Language", comment: ""), action: nil, keyEquivalent: "")
         languageSubmenu = NSMenu()
         
@@ -595,6 +589,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         settingsItem.image = nil
         menu.addItem(settingsItem)
 
+        // Stays: support replies send people here to pick up a fix ("Rhino menu, Check for Updates").
         let updateItem = NSMenuItem(title: NSLocalizedString("Check for Updates…", comment: ""),
                                     action: #selector(checkForUpdates), keyEquivalent: "")
         updateItem.target = self
@@ -605,11 +600,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         feedbackItem.target = self
         menu.addItem(feedbackItem)
 
-        // Free users get the upgrade screen (both $20 and "invite 2 friends") plus a direct
-        // "Enter unlock code…" for buyers who redeemed on the site but never typed the code.
-        // Unlocked users have nothing to buy: they see that it worked, and Share.
+        // Free users get one item: the unlock screen, which holds the code field, the $20
+        // button and "invite 2 friends". Unlocked users have nothing to buy: they see that
+        // it worked, and Share.
         if MainActor.assumeIsolated({ UnlockRhino.shared.gate.isUnlocked }) {
-            let unlimitedItem = NSMenuItem(title: "Rhino Unlimited ✓",
+            let unlimitedItem = NSMenuItem(title: String(localized: "Unlimited words ✓"),
                                            action: #selector(unlockRhino), keyEquivalent: "")
             unlimitedItem.target = self
             menu.addItem(unlimitedItem)
@@ -618,14 +613,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             shareItem.target = self
             menu.addItem(shareItem)
         } else {
-            let unlockItem = NSMenuItem(title: String(localized: "Get Rhino Unlimited for free…"),
+            let unlockItem = NSMenuItem(title: String(localized: "Unlock unlimited words…"),
                                         action: #selector(unlockRhino), keyEquivalent: "")
             unlockItem.target = self
             menu.addItem(unlockItem)
-            let codeItem = NSMenuItem(title: String(localized: "Enter unlock code…"),
-                                      action: #selector(enterUnlockCode), keyEquivalent: "")
-            codeItem.target = self
-            menu.addItem(codeItem)
         }
 
         menu.addItem(NSMenuItem.separator())
@@ -635,10 +626,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     }
 
     @objc private func unlockRhino() {
-        MainActor.assumeIsolated { UnlockRhino.shared.show() }
-    }
-
-    @objc private func enterUnlockCode() {
         MainActor.assumeIsolated { UnlockRhino.shared.show(focusCode: true) }
     }
 
@@ -784,11 +771,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     @objc private func openSettings() {
         showMainWindow()
         NotificationCenter.default.post(name: .openSettings, object: nil)
-    }
-
-    @objc private func openDictionary() {
-        showMainWindow()
-        NotificationCenter.default.post(name: .openDictionary, object: nil)
     }
 
     @objc private func openFeedback() {

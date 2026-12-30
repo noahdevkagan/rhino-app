@@ -580,11 +580,6 @@ struct ContentView: View {
             settingsTab = .models
             showSettings = true
         }
-        .onReceive(NotificationCenter.default.publisher(for: .openDictionary)) { _ in
-            // Dismiss an open Settings sheet — the tab is invisible behind it.
-            showSettings = false
-            mainTab = .dictionary
-        }
         .sheet(isPresented: $showSettings) {
             SettingsView(selectedTab: $settingsTab)
                 .frame(width: 720, height: 540)

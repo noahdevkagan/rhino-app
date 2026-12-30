@@ -12521,22 +12521,22 @@
         }
       }
     },
-    "Get Rhino Unlimited for free…": {
+    "Unlock unlimited words…": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ottieni Rhino Unlimited gratis…"
+            "value": "Sblocca parole illimitate…"
           }
         }
       }
     },
-    "Enter unlock code…": {
+    "Unlimited words ✓": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inserisci codice di sblocco…"
+            "value": "Parole illimitate ✓"
           }
         }
       }
